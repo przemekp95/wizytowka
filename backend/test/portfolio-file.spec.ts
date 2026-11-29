@@ -14,17 +14,18 @@ describe('portfolio file sync helpers', () => {
     process.env = { ...originalEnv };
   });
 
-  it('publishes exactly five complete evidence-backed case studies', () => {
+  it('publishes exactly four complete evidence-backed case studies', () => {
     const items = portfolioData as PortfolioFileItem[];
     const publishedItems = items.filter((item) => item.status === 'published');
 
     expect(publishedItems.map((item) => item.slug)).toEqual([
-      'orgon-platform',
       'pp-solutions-website',
       'kraina-karpat-storefront',
       'casn-modernization',
       'strona-wizytowka',
     ]);
+
+    expect(publishedItems.map((item) => item.order)).toEqual([1, 2, 3, 4]);
 
     for (const item of publishedItems) {
       const caseStudy = item as PortfolioFileItem & {
@@ -83,7 +84,7 @@ describe('portfolio file sync helpers', () => {
         'Kubernetes',
       ]),
     );
-    expect(orgon?.status).toBe('published');
+    expect(orgon?.status).toBe('draft');
     expect(orgon?.tags).toEqual(
       expect.arrayContaining(['Symfony 7.4', 'Next.js 16', 'Go', 'PostgreSQL']),
     );
