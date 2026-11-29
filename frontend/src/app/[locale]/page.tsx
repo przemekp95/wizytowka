@@ -73,8 +73,7 @@ async function fetchPortfolio(): Promise<PortfolioFetchResult> {
     }
 
     return {
-      // The database may still contain the previously published case study.
-      items: (data.items ?? []).filter((item) => item.slug !== 'orgon-platform'),
+      items: data.items ?? [],
       isDegraded: false,
     };
   } catch (error) {

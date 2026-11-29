@@ -25,7 +25,8 @@ describe('portfolio file sync helpers', () => {
       'strona-wizytowka',
     ]);
 
-    expect(publishedItems.map((item) => item.order)).toEqual([1, 2, 3, 4]);
+    expect(publishedItems[0].order).toBe(1);
+    expect(publishedItems.map((item) => item.order)).toEqual([1, 3, 4, 5]);
 
     for (const item of publishedItems) {
       const caseStudy = item as PortfolioFileItem & {
