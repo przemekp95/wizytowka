@@ -1,6 +1,17 @@
 import { test, expect } from '@playwright/test';
 
 test('wysyłanie formularza kontaktowego (onepager)', async ({ page }) => {
+  const devtools = await page.context().newCDPSession(page);
+  const zodIssues: string[] = [];
+  devtools.on('Audits.issueAdded', ({ issue }) => {
+    const details = issue.details.contentSecurityPolicyIssueDetails;
+    const file = details?.sourceCodeLocation?.url;
+    if (details?.contentSecurityPolicyViolationType === 'kEvalViolation' && file?.includes('zod')) {
+      zodIssues.push(file);
+    }
+  });
+  await devtools.send('Audits.enable');
+
   await page.route('**/api/contact', async (route) => {
     const payload = route.request().postDataJSON() as {
       query?: string;
@@ -43,4 +54,5 @@ test('wysyłanie formularza kontaktowego (onepager)', async ({ page }) => {
   await submit.click();
 
   await expect(page.getByText(/Message sent/i)).toBeVisible();
+  expect(zodIssues).toEqual([]);
 });

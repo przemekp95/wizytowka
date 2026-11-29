@@ -137,7 +137,7 @@ export default function PortfolioSection({
                     <div className="flex items-baseline justify-between gap-4">
                       <span className="font-mono text-sm text-cyan-300">{articleNumber}</span>
                       {item.category && (
-                        <span className="text-right font-mono text-[0.68rem] uppercase tracking-[0.18em] text-slate-500">
+                        <span className="text-right font-mono text-[0.68rem] uppercase tracking-[0.18em] text-slate-400">
                           {item.category.replaceAll(',', ' /')}
                         </span>
                       )}
@@ -221,7 +221,7 @@ export default function PortfolioSection({
                     </dl>
 
                     <div className="mt-10 border-t border-white/10 pt-7">
-                      <p className="font-mono text-xs uppercase tracking-[0.2em] text-slate-500">
+                      <p className="font-mono text-xs uppercase tracking-[0.2em] text-slate-400">
                         {t('stack')}
                       </p>
                       <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-2" aria-label={t('stack')}>
@@ -240,7 +240,7 @@ export default function PortfolioSection({
                           target="_blank"
                           rel="noopener noreferrer"
                           className="border-b border-cyan-300 pb-1 text-sm font-semibold text-white transition-colors hover:text-cyan-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
-                          aria-label={t('liveProof')}
+                          aria-label={`${t('liveProof')} — ${content.title}`}
                         >
                           {t('liveProof')} ↗
                         </a>
@@ -251,7 +251,7 @@ export default function PortfolioSection({
                           target="_blank"
                           rel="noopener noreferrer"
                           className="border-b border-slate-500 pb-1 text-sm font-semibold text-slate-200 transition-colors hover:border-cyan-300 hover:text-cyan-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
-                          aria-label={t('sourceRepository')}
+                          aria-label={`${t('sourceRepository')} — ${content.title}`}
                         >
                           {t('sourceRepository')} ↗
                         </a>
