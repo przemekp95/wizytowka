@@ -40,8 +40,8 @@
     "category": "web-app, services",
     "dateFrom": "2025-09-01",
     "dateTo": null,
-    "order": 1,
-    "status": "published"
+    "order": 111,
+    "status": "draft"
   },
   {
     "title": "PP Solutions — serwis i platforma",
@@ -82,7 +82,7 @@
     "category": "web-app, services",
     "dateFrom": "2025-10-01",
     "dateTo": null,
-    "order": 2,
+    "order": 1,
     "status": "published"
   },
   {

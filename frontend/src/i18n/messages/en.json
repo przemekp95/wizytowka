@@ -15,7 +15,7 @@
   },
   "portfolio": {
     "title": "Selected projects",
-    "intro": "Five projects where I was responsible for the code, technical decisions and delivery.",
+    "intro": "Projects where I was responsible for the code, technical decisions and delivery.",
     "noItems": "No case studies to display.",
     "unavailable": "Portfolio is temporarily unavailable. Please try again later.",
     "newTech": "New technology",
