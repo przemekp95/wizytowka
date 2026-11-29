@@ -215,6 +215,25 @@ When(
   },
 );
 
+When(
+  'I submit a public contact message containing only random-looking letters',
+  async function (this: BehaviorWorld) {
+    const httpServer = this.app!.getHttpServer() as Parameters<
+      typeof request
+    >[0];
+    const response = await request(httpServer).post('/api/contact').send({
+      name: 'Jan Testowy',
+      email: 'jan@example.com',
+      message: '  aKxVwHrQzNmCtLpYbDsF  ',
+    });
+
+    this.response = {
+      status: response.status,
+      body: response.body,
+    };
+  },
+);
+
 Then(
   'the contact response status should be {int}',
   function (this: BehaviorWorld, expectedStatus: number) {
