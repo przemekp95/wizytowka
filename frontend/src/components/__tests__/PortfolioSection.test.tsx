@@ -77,7 +77,7 @@ describe('PortfolioSection', () => {
         _id: title,
         slug: title,
         title,
-        href: '',
+        href: 'https://example.com/' + title.toLowerCase().replaceAll(' ', '-'),
         desc: title,
         tags: ['TypeScript'],
         img: '/project.png',
@@ -88,7 +88,14 @@ describe('PortfolioSection', () => {
 
     expect(screen.getAllByRole('heading', { level: 3 })[0]).toHaveTextContent('PP Solutions');
     expect(screen.getByText(/01 — 04 \/ portfolio/i)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: label })).toHaveAttribute('href', href);
+    expect(screen.getByRole('link', { name: label + ' — PP Solutions' })).toHaveAttribute(
+      'href',
+      href
+    );
+    expect(screen.getByRole('link', { name: label + ' — Kraina Karpat' })).toHaveAttribute(
+      'href',
+      'https://example.com/kraina-karpat'
+    );
   });
 
   it('renders a localized case study as goal, scope, decisions, outcome, stack, and evidence', () => {
@@ -135,11 +142,11 @@ describe('PortfolioSection', () => {
     expect(screen.getByText('Outcome')).toBeInTheDocument();
     expect(screen.getByText('An English result.')).toBeInTheDocument();
     expect(screen.getByText('Stack')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'View project' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'View project — Case study' })).toHaveAttribute(
       'href',
       'https://example.com'
     );
-    expect(screen.getByRole('link', { name: 'Code on GitHub' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Code on GitHub — Case study' })).toHaveAttribute(
       'href',
       'https://github.com/example/case-study'
     );

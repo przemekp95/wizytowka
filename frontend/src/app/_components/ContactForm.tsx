@@ -9,6 +9,9 @@ import { CheckCircle, AlertCircle, Loader2, Mail, User, MessageSquare } from 'lu
 const CONTACT_API_ROUTE = '/api/contact';
 const MAX_MESSAGE_LENGTH = 2000;
 
+// Use Zod validation without dynamic code generation under the site CSP.
+z.config({ jitless: true });
+
 const contactSchema = z.object({
   name: z
     .string()
