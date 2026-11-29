@@ -14,7 +14,9 @@ import {
 
 export type CreateContactInput = ContactSubmissionProps;
 
-export type ContactSubmissionFailureCode = 'contact_persistence_failed';
+export type ContactSubmissionFailureCode =
+  | 'contact_persistence_failed'
+  | 'contact_message_needs_context';
 
 export type CreateContactResult =
   | {
@@ -41,6 +43,9 @@ export class ContactService {
     params: CreateContactInput,
   ): Promise<CreateContactResult> {
     const submission = ContactSubmission.create(params);
+    if (submission.hasAutomatedFiller()) {
+      return { ok: false, failureCode: 'contact_message_needs_context' };
+    }
 
     try {
       const saved = await this.repository.save(submission);
