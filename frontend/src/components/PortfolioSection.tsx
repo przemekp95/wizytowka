@@ -65,8 +65,8 @@ export default function PortfolioSection({
     title: locale === 'en' ? 'Selected projects' : 'Wybrane projekty',
     intro:
       locale === 'en'
-        ? 'Five projects where I was responsible for the code, technical decisions and delivery.'
-        : 'Pięć projektów, przy których odpowiadałem za kod, decyzje techniczne i wdrożenie.',
+        ? 'Projects where I was responsible for the code, technical decisions and delivery.'
+        : 'Projekty, przy których odpowiadałem za kod, decyzje techniczne i wdrożenie.',
     noItems: locale === 'en' ? 'No case studies to display.' : 'Brak case studies do wyświetlenia.',
     problem: locale === 'en' ? 'Project goal' : 'Cel projektu',
     role: locale === 'en' ? 'My scope' : 'Mój zakres',
@@ -77,7 +77,8 @@ export default function PortfolioSection({
     sourceRepository: locale === 'en' ? 'Code on GitHub' : 'Kod na GitHubie',
   };
   const t = (key: keyof typeof fallback) => translations[key] ?? fallback[key];
-  const showDegradedState = Boolean(degradedMessage && items.length === 0);
+  const projectCount = items.length;
+  const showDegradedState = Boolean(degradedMessage && projectCount === 0);
 
   return (
     <section className="bg-slate-950 py-24 text-white md:py-32" aria-labelledby="portfolio-heading">
@@ -89,9 +90,11 @@ export default function PortfolioSection({
           transition={{ duration: 0.55 }}
           viewport={{ once: true, amount: 0.35 }}
         >
-          <p className="font-mono text-xs uppercase tracking-[0.28em] text-cyan-300">
-            01 — 05 / portfolio
-          </p>
+          {projectCount > 0 && (
+            <p className="font-mono text-xs uppercase tracking-[0.28em] text-cyan-300">
+              01 — {String(projectCount).padStart(2, '0')} / portfolio
+            </p>
+          )}
           <div>
             <h2
               id="portfolio-heading"
@@ -113,12 +116,16 @@ export default function PortfolioSection({
           >
             {degradedMessage}
           </p>
-        ) : items.length === 0 ? (
+        ) : projectCount === 0 ? (
           <p className="py-16 text-center text-slate-400">{t('noItems')}</p>
         ) : (
           <div>
             {items.map((item, index) => {
               const content = localize(item, locale);
+              const href =
+                locale === 'en' && item.slug === 'pp-solutions-website'
+                  ? 'https://it.ppsolutions.com.pl/en'
+                  : item.href;
               const articleNumber = String(index + 1).padStart(2, '0');
 
               return (
@@ -227,9 +234,9 @@ export default function PortfolioSection({
                     </div>
 
                     <div className="mt-8 flex flex-wrap gap-x-7 gap-y-3">
-                      {item.href.trim() && (
+                      {href.trim() && (
                         <a
-                          href={item.href}
+                          href={href}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="border-b border-cyan-300 pb-1 text-sm font-semibold text-white transition-colors hover:text-cyan-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"

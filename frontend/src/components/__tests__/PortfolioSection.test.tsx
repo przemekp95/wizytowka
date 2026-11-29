@@ -59,6 +59,38 @@ describe('PortfolioSection', () => {
     expect(screen.getByText('Private project description')).toHaveClass('text-slate-300');
   });
 
+  it.each([
+    ['en', 'View project', 'https://it.ppsolutions.com.pl/en'],
+    ['pl', 'Zobacz projekt', 'https://ppsolutions.com.pl/pl'],
+  ])('shows the four-project range and the PP Solutions link for %s', (locale, label, href) => {
+    const projects = [
+      {
+        _id: 'pp-solutions-website',
+        slug: 'pp-solutions-website',
+        title: 'PP Solutions',
+        href: 'https://ppsolutions.com.pl/pl',
+        desc: 'PP Solutions website',
+        tags: ['TypeScript'],
+        img: '/project.png',
+      },
+      ...['Kraina Karpat', 'CASN', 'Portfolio'].map((title) => ({
+        _id: title,
+        slug: title,
+        title,
+        href: '',
+        desc: title,
+        tags: ['TypeScript'],
+        img: '/project.png',
+      })),
+    ];
+
+    render(<PortfolioSection locale={locale} translations={{}} items={projects} />);
+
+    expect(screen.getAllByRole('heading', { level: 3 })[0]).toHaveTextContent('PP Solutions');
+    expect(screen.getByText(/01 — 04 \/ portfolio/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: label })).toHaveAttribute('href', href);
+  });
+
   it('renders a localized case study as goal, scope, decisions, outcome, stack, and evidence', () => {
     const caseStudyFields = {
       problem: 'Polski problem.',

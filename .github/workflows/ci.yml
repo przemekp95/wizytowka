@@ -23,6 +23,28 @@ env:
   SKIP_PRISMA: true
 
 jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v5
+        with:
+          run_install: false
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Install Chromium
+        run: pnpm -F frontend exec playwright install --with-deps chromium
+      - name: Run canonical repository verification
+        run: ./.codex/verify
+
   backend_test:
     name: backend-compatibility
     runs-on: ubuntu-latest
@@ -188,7 +210,7 @@ jobs:
   e2e:
     name: backend-and-browser-e2e
     needs: [backend_test, frontend_test]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -259,7 +281,7 @@ jobs:
         run: pnpm -r build
 
   build_and_push:
-    needs: [backend_test, frontend_test, app_build, e2e]
+    needs: [verify, backend_test, frontend_test, app_build, e2e]
     if: github.ref == 'refs/heads/main'
     timeout-minutes: 30
     runs-on: ubuntu-latest
