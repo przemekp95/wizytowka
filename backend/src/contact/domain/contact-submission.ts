@@ -41,6 +41,14 @@ export class ContactSubmission {
     return this.props.requestId;
   }
 
+  hasAutomatedFiller(): boolean {
+    // The observed spam consists solely of a short ASCII token with frequent case changes.
+    const caseChanges = this.message.match(/[a-z](?=[A-Z])|[A-Z](?=[a-z])/g);
+    return (
+      /^[A-Za-z]{16,32}$/.test(this.message) && (caseChanges?.length ?? 0) >= 6
+    );
+  }
+
   toObject(): Readonly<ContactSubmissionProps> {
     return { ...this.props };
   }

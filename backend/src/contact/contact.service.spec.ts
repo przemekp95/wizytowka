@@ -19,7 +19,9 @@ describe('ContactService', () => {
 
     repositoryMock = {
       save: jest.fn().mockResolvedValue({ id: 'saved-123' }),
-      deleteExpired: jest.fn().mockResolvedValue({ messages: 0, webhookEvents: 0 }),
+      deleteExpired: jest
+        .fn()
+        .mockResolvedValue({ messages: 0, webhookEvents: 0 }),
       claimPendingNotifications: jest.fn().mockResolvedValue([]),
       claimSubmittedNotifications: jest.fn().mockResolvedValue([]),
       markNotificationSubmitted: jest.fn().mockResolvedValue(undefined),
@@ -79,6 +81,21 @@ describe('ContactService', () => {
         requestId: 'req-123',
       }),
     );
+    expect(dispatchMock.kick).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    'Proszę sprawdzić identyfikator aKxVwHrQzNmCtLpYbDsF.',
+    'NotificationDispatcher',
+  ])('queues a submission with legitimate content: %s', async (message) => {
+    const result = await service.createAndQueueNotification({
+      name: 'Jan Testowy',
+      email: 'jan@example.com',
+      message,
+    });
+
+    expect(result.ok).toBe(true);
+    expect(repositoryMock.save).toHaveBeenCalledTimes(1);
     expect(dispatchMock.kick).toHaveBeenCalledTimes(1);
   });
 

@@ -28,6 +28,15 @@ Feature: Public contact submission
     Then the contact response status should be 400
     And no contact persistence or notification should run
 
+  Scenario: Automated filler is rejected before queuing mail
+    When I submit a public contact message containing only random-looking letters
+    Then the contact response status should be 200
+    And the contact response body should be:
+      """
+      {"ok":false,"error":"Dodaj krótki opis sprawy i wyślij wiadomość ponownie."}
+      """
+    And no contact persistence or notification should run
+
   Scenario: Expired contact data is removed after the retention window
     Given contact data is retained for 90 days
     When the contact retention sweep runs on 23 March 2026

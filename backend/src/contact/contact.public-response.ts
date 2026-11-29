@@ -19,6 +19,8 @@ const PUBLIC_CONTACT_ERROR_MESSAGES: Record<
 > = {
   contact_persistence_failed:
     'Nie udalo sie zapisac wiadomosci. Sprobuj ponownie pozniej.',
+  contact_message_needs_context:
+    'Dodaj krótki opis sprawy i wyślij wiadomość ponownie.',
 };
 
 export function toPublicContactResponse(
