@@ -58,6 +58,31 @@ test('localized desktop and mobile pages have no automated WCAG A/AA violations'
     await page.setViewportSize({ width: scenario.width, height: scenario.height });
     await page.goto(`${appBaseUrl}/${scenario.locale}`);
 
+    const hero = page.locator('#home');
+    await expect(hero.getByRole('heading', { level: 1 })).toHaveAccessibleName(
+      'Przemysław Pietrzak'
+    );
+    const portrait = hero.locator('img');
+    await expect(portrait).toBeVisible();
+    const heading = hero.getByRole('heading', { level: 1 });
+    const spacing = await heading.evaluate((element) => {
+      const heroTop = element.closest('section')?.getBoundingClientRect().top;
+      if (heroTop === undefined) throw new Error('Missing hero section');
+      return element.getBoundingClientRect().top - heroTop;
+    });
+    expect(spacing).toBeLessThan(scenario.height * 0.3);
+    for (const action of await hero.locator('a').all()) {
+      await expect(action).toBeInViewport({ ratio: 1 });
+    }
+    await expect(page.locator('#about img')).toHaveCount(0);
+    const centers = await portrait.evaluate((image) => {
+      const frame = image.parentElement?.getBoundingClientRect();
+      const section = image.closest('section')?.getBoundingClientRect();
+      if (!frame || !section) throw new Error('Missing portrait frame or hero section');
+      return { portrait: frame.left + frame.width / 2, hero: section.left + section.width / 2 };
+    });
+    expect(Math.abs(centers.hero - centers.portrait)).toBeLessThan(2);
+
     const scan = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
       .analyze();

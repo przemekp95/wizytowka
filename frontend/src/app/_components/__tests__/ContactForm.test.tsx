@@ -68,6 +68,7 @@ describe('ContactSection', () => {
     const successMsg = await screen.findByRole('status');
     expect(successMsg).toBeInTheDocument();
     expect(successMsg).toHaveTextContent(/Wiadomość wysłana/i);
+    expect(submitButton).toHaveAccessibleName('Wysłano');
     expect(fetchSpy).toHaveBeenCalledWith(
       '/api/contact',
       expect.objectContaining({
@@ -106,6 +107,8 @@ describe('ContactSection', () => {
     const errorMsg = await screen.findByRole('alert');
     expect(errorMsg).toBeInTheDocument();
     expect(errorMsg).toHaveTextContent(/Błąd walidacji \(GraphQL\)/i);
+    expect(submitButton).toHaveAccessibleName('Spróbuj ponownie');
+    expect(messageInput).toHaveValue('To jest poprawna wiadomość testowa.');
     expect(fetchSpy).toHaveBeenCalledWith(
       '/api/contact',
       expect.objectContaining({
