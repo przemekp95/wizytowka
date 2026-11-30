@@ -1,0 +1,113 @@
+.hero {
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: 1fr auto 1fr;
+  justify-items: center;
+  min-block-size: calc(100svh - 3.5rem);
+  padding: 1.5rem 1rem 0.75rem;
+  text-align: center;
+  background: #101218;
+  border-bottom: 1px solid #ffffff19;
+}
+.identity {
+  position: relative;
+  grid-row: 2;
+  padding-block: 0.3em;
+  font-size: clamp(1.9rem, 12.9vw, 10.4rem);
+}
+.name {
+  margin: 0;
+  color: #d8dcf2;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: inherit;
+  font-weight: 750;
+  letter-spacing: -0.1em;
+  line-height: 0.79;
+  text-transform: uppercase;
+}
+.nameLine {
+  display: flex;
+  justify-content: center;
+  white-space: nowrap;
+}
+.nameLine > span {
+  display: inline-block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nameLine > span {
+    animation: name-appear 0.5s ease-out backwards;
+  }
+}
+@keyframes name-appear {
+  from {
+    filter: blur(10px);
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+}
+.portrait {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  z-index: 1;
+  width: clamp(3.25rem, 10vw, 8.25rem);
+  aspect-ratio: 129 / 218;
+  overflow: hidden;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  background: #22242c;
+  box-shadow: 0 12px 45px #0009;
+}
+.portraitImage {
+  object-fit: cover;
+  object-position: 54% top;
+  transform: scale(2.3);
+  transform-origin: 54% 2%;
+}
+.details {
+  grid-row: 3;
+  align-self: end;
+  padding-top: 1rem;
+}
+.title {
+  margin: 0;
+  color: #f0edf4;
+  font-size: clamp(1.05rem, 2.2vw, 1.4rem);
+  font-weight: 650;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.description {
+  max-width: 62ch;
+  margin: 0.55rem auto 0;
+  color: #c2becb;
+  font-size: 0.925rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+.scroll {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: 0.45rem auto 0;
+  color: #b8b6c4;
+}
+.scroll:hover {
+  color: #fff;
+}
+@media (max-width: 639px) {
+  .hero {
+    grid-template-rows: minmax(0, 0.7fr) auto minmax(min-content, 1.3fr);
+    padding-bottom: 2.9rem;
+  }
+  .identity {
+    font-size: clamp(1.9rem, 15vw, 5.8rem);
+  }
+}

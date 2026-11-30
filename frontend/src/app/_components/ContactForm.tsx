@@ -41,6 +41,8 @@ const polishDefaults: ContactTranslations = {
   maxChars: 'Maksymalnie 2000 znaków',
   send: 'Wyślij',
   sending: 'Wysyłanie...',
+  sentButton: 'Wysłano',
+  retryButton: 'Spróbuj ponownie',
   success: 'Wiadomość wysłana',
   error: 'Uzupełnij wszystkie pola.',
   sendError: 'Błąd wysyłki',
@@ -61,6 +63,8 @@ const englishDefaults: ContactTranslations = {
   maxChars: 'Maximum 2000 characters',
   send: 'Send',
   sending: 'Sending...',
+  sentButton: 'Sent',
+  retryButton: 'Try again',
   success: 'Message sent',
   error: 'Fill in all fields.',
   sendError: 'Send error',
@@ -91,7 +95,6 @@ function joinIds(...ids: Array<string | undefined | false>): string | undefined 
 
 export default function ContactSection({ locale, translations }: ContactSectionProps) {
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
-  const [progress, setProgress] = useState(0);
   const [err, setErr] = useState('');
 
   const {
@@ -115,6 +118,9 @@ export default function ContactSection({ locale, translations }: ContactSectionP
   const defaults = locale === 'pl' ? polishDefaults : englishDefaults;
 
   const t = (key: string) => translations[key] ?? defaults[key] ?? key;
+  const buttonLabel = t(
+    { idle: 'send', sending: 'sending', sent: 'sentButton', error: 'retryButton' }[status]
+  );
 
   const onSubmit = async (data: ContactFormData) => {
     if (data.website?.trim()) {
@@ -123,15 +129,8 @@ export default function ContactSection({ locale, translations }: ContactSectionP
 
     setStatus('sending');
     setErr('');
-    setProgress(0);
-    let progressInterval: ReturnType<typeof setInterval> | undefined;
 
     try {
-      // Simulate progress
-      progressInterval = setInterval(() => {
-        setProgress((prev) => Math.min(prev + Math.random() * 30, 90));
-      }, 200);
-
       const input = {
         name: data.name.trim(),
         email: data.email.trim(),
@@ -154,8 +153,6 @@ export default function ContactSection({ locale, translations }: ContactSectionP
         cache: 'no-store',
       });
 
-      setProgress(100);
-
       const j = await r.json().catch(() => ({}));
       const response = j?.data?.sendContact;
 
@@ -165,23 +162,18 @@ export default function ContactSection({ locale, translations }: ContactSectionP
 
       setStatus('sent');
       reset();
-
-      // Auto-hide success after 5 seconds
-      setTimeout(() => setStatus('idle'), 5000);
     } catch (e) {
       setStatus('error');
       setErr(e instanceof Error ? e.message : t('unknownError'));
-      setProgress(0);
-    } finally {
-      if (progressInterval) {
-        clearInterval(progressInterval);
-      }
     }
   };
 
   return (
     <motion.form
       onSubmit={handleSubmit(onSubmit)}
+      onChange={() => {
+        if (status === 'sent') setStatus('idle');
+      }}
       className="w-full max-w-xl mx-auto space-y-6 bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-xl border border-gray-200 dark:border-gray-700"
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -371,7 +363,6 @@ export default function ContactSection({ locale, translations }: ContactSectionP
         {t('privacyNotice')}
       </p>
 
-      {/* Submit Button with Progress */}
       <motion.div
         className="flex justify-center pt-6"
         initial={{ opacity: 0, scale: 0.8 }}
@@ -382,27 +373,23 @@ export default function ContactSection({ locale, translations }: ContactSectionP
         <button
           type="submit"
           disabled={status === 'sending' || !isValid}
+          aria-label={buttonLabel}
+          aria-busy={status === 'sending'}
           className="relative w-full py-4 px-8 bg-linear-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 disabled:from-gray-400 disabled:to-gray-500 text-white font-semibold rounded-xl transition-all duration-300 transform hover:scale-105 disabled:hover:scale-100 disabled:cursor-not-allowed shadow-lg hover:shadow-xl focus:outline-none focus:ring-4 focus:ring-indigo-500/30"
           data-testid="contact-submit"
         >
-          {status === 'sending' ? (
-            <>
-              <div className="flex items-center justify-center">
-                <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                <span className="animate-pulse">{t('sending')}</span>
-              </div>
-              <div className="absolute bottom-0 left-0 h-1 bg-white/20 rounded-full">
-                <motion.div
-                  className="h-full bg-white rounded-full"
-                  initial={{ width: 0 }}
-                  animate={{ width: `${progress}%` }}
-                  transition={{ duration: 0.3 }}
-                />
-              </div>
-            </>
-          ) : (
-            t('send')
-          )}
+          <motion.span
+            key={buttonLabel}
+            aria-hidden="true"
+            className="flex items-center justify-center gap-2 motion-reduce:transform-none! motion-reduce:opacity-100!"
+            initial={{ opacity: 0.5, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.19 }}
+          >
+            {status === 'sending' && <Loader2 className="size-5 motion-safe:animate-spin" />}
+            {status === 'sent' && <CheckCircle className="size-5" />}
+            {buttonLabel}
+          </motion.span>
         </button>
       </motion.div>
 
@@ -419,7 +406,7 @@ export default function ContactSection({ locale, translations }: ContactSectionP
             aria-live="polite"
             aria-atomic="true"
           >
-            <CheckCircle className="w-5 h-5 mr-2 animate-bounce" />
+            <CheckCircle className="w-5 h-5 mr-2" aria-hidden="true" />
             <span className="font-medium">{t('success')}</span>
           </motion.div>
         )}

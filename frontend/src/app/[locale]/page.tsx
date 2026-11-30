@@ -1,5 +1,6 @@
 import '@/styles/custom.scss';
-import Image from 'next/image';
+import PortfolioHero from '@/app/_components/PortfolioHero';
+import { AboutHeading, SkillGroupReveal } from '@/app/_components/PortfolioSectionMotion';
 import Script from 'next/script';
 import { notFound } from 'next/navigation';
 import { headers } from 'next/headers';
@@ -242,54 +243,16 @@ export default async function OnePager({ params }: { params: Promise<{ locale: s
       <ThreeBackground />
       <Header translations={navTranslations} />
 
-      <main className="pt-14 bg-transparent">
-        <section id="home" className="relative overflow-hidden bg-transparent">
-          <div className="mx-auto max-w-6xl px-4 py-24 md:py-32 grid md:grid-cols-2 gap-10 items-center">
-            <div className="relative w-full max-w-md mx-auto" data-aos="fade-right">
-              <div className="absolute inset-0 bg-white bg-opacity-10 rounded-xl -z-10 transform scale-105" />
-              <div className="relative overflow-hidden rounded-xl bg-white border border-gray-200 aspect-4/3">
-                <Image
-                  src="/images/PP-2-JPG-01.webp"
-                  alt="Przemysław Pietrzak"
-                  fill
-                  sizes="(min-width: 1024px) 448px, (min-width: 640px) 50vw, 100vw"
-                  className="object-cover transition-all duration-500 brightness-110 contrast-110 saturate-110"
-                  priority
-                />
-                <div className="absolute inset-0 bg-linear-to-t from-black/10 via-transparent to-transparent" />
-              </div>
-            </div>
+      <main className="bg-transparent">
+        <PortfolioHero
+          title={t('hero.title')}
+          description={t('hero.description')}
+          projectLabel={t('hero.viewProjects')}
+          contactLabel={t('hero.contactMe')}
+          scrollLabel={locale === 'pl' ? 'Przewiń do realizacji' : 'Scroll to projects'}
+        />
 
-            <div data-aos="fade-left" data-aos-delay="200">
-              <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight leading-tight text-white fade-up">
-                {t('hero.title')}
-              </h1>
-              <p className="mt-5 max-w-prose text-lg text-gray-300 fade-up-delayed">
-                {t('hero.description')}
-              </p>
-              <div className="mt-8 flex flex-wrap items-center gap-3 fade-up-delayed2">
-                <a
-                  href="#portfolio"
-                  className="inline-flex items-center px-6 py-3 bg-gray-800 border border-gray-600 rounded-lg font-medium text-gray-100 hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors"
-                  data-aos="zoom-in"
-                  data-aos-delay="400"
-                >
-                  {t('hero.viewProjects')}
-                </a>
-                <a
-                  href="#contact"
-                  className="inline-flex items-center px-6 py-3 bg-gray-800 border border-gray-600 rounded-lg font-medium text-gray-100 hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors"
-                  data-aos="zoom-in"
-                  data-aos-delay="600"
-                >
-                  {t('hero.contactMe')}
-                </a>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <div id="portfolio" className="bg-gray-800/30">
+        <div id="portfolio" className="scroll-mt-14 bg-gray-800/30">
           <PortfolioSection
             items={portfolioState.items}
             locale={locale}
@@ -298,24 +261,10 @@ export default async function OnePager({ params }: { params: Promise<{ locale: s
           />
         </div>
 
-        <section id="about" className="bg-gray-800/60">
-          <div className="mx-auto max-w-6xl px-4 py-16 sm:py-24 grid gap-10 lg:grid-cols-5 lg:items-center">
-            <div className="lg:col-span-2 flex justify-center">
-              <div className="relative size-60 overflow-hidden rounded-full shadow-lg">
-                <Image
-                  src="/portfolio/ai-offline.jpg"
-                  alt="Przemysław Pietrzak"
-                  fill
-                  sizes="240px"
-                  className="object-cover object-top"
-                  priority
-                />
-              </div>
-            </div>
-            <div className="lg:col-span-3">
-              <h2 className="text-4xl md:text-5xl font-extrabold tracking-tight text-white">
-                {t('about.title')}
-              </h2>
+        <section id="about" className="scroll-mt-14 bg-gray-800/60">
+          <div className="mx-auto max-w-6xl px-5 py-16 sm:py-24 lg:px-8">
+            <div className="max-w-3xl">
+              <AboutHeading>{t('about.title')}</AboutHeading>
               <p className="mt-3 text-gray-300 leading-relaxed text-justify">
                 {t('about.description')}
               </p>
@@ -324,7 +273,7 @@ export default async function OnePager({ params }: { params: Promise<{ locale: s
         </section>
 
         {/* Skills section - curated around the public case studies. */}
-        <section id="skills" className="py-20 md:py-28 bg-transparent text-white">
+        <section id="skills" className="scroll-mt-14 py-20 md:py-28 bg-transparent text-white">
           <div className="mx-auto max-w-6xl px-4">
             <div className="grid gap-8 border-b border-white/15 pb-12 lg:grid-cols-[0.65fr_1.35fr] lg:gap-16">
               <p className="font-mono text-xs uppercase tracking-[0.28em] text-cyan-300">
@@ -342,7 +291,7 @@ export default async function OnePager({ params }: { params: Promise<{ locale: s
 
             <div className="grid gap-10 pt-12 md:grid-cols-3 md:gap-8">
               {skillGroups.map((group, index) => (
-                <div key={group.title} className="border-t border-white/20 pt-5">
+                <SkillGroupReveal key={group.title} index={index}>
                   <div className="flex items-baseline justify-between gap-4">
                     <h3 className="text-lg font-semibold text-white">{group.title}</h3>
                     <span className="font-mono text-xs text-cyan-300">
@@ -356,13 +305,13 @@ export default async function OnePager({ params }: { params: Promise<{ locale: s
                       </li>
                     ))}
                   </ul>
-                </div>
+                </SkillGroupReveal>
               ))}
             </div>
           </div>
         </section>
 
-        <section id="contact" className="py-24 bg-transparent text-white">
+        <section id="contact" className="scroll-mt-14 py-24 bg-transparent text-white">
           <div className="mx-auto max-w-6xl px-4">
             <h2 className="text-center text-4xl md:text-5xl font-extrabold tracking-tight text-white">
               {t('contact.title')}
