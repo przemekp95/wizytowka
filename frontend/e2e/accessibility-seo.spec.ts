@@ -64,6 +64,16 @@ test('localized desktop and mobile pages have no automated WCAG A/AA violations'
     );
     const portrait = hero.locator('img');
     await expect(portrait).toBeVisible();
+    const heading = hero.getByRole('heading', { level: 1 });
+    const spacing = await heading.evaluate((element) => {
+      const heroTop = element.closest('section')?.getBoundingClientRect().top;
+      if (heroTop === undefined) throw new Error('Missing hero section');
+      return element.getBoundingClientRect().top - heroTop;
+    });
+    expect(spacing).toBeLessThan(scenario.height * 0.3);
+    for (const action of await hero.locator('a').all()) {
+      await expect(action).toBeInViewport({ ratio: 1 });
+    }
     await expect(page.locator('#about img')).toHaveCount(0);
     const centers = await portrait.evaluate((image) => {
       const frame = image.parentElement?.getBoundingClientRect();

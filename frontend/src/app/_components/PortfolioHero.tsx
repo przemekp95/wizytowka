@@ -54,7 +54,7 @@ export default function PortfolioHero({
           />
         </div>
       </div>
-      <div className={styles.details}>
+      <div>
         <p className={styles.title}>{title}</p>
         <p className={styles.description}>{description}</p>
         <div className={styles.actions}>
