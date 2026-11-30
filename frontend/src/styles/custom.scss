@@ -249,3 +249,19 @@ textarea:-webkit-autofill {
   -webkit-text-fill-color: #0f172a;
   transition: background-color 9999s ease-in-out 0s;
 }
+
+/* Top-to-bottom mask inspired by Balick's Mask Reveal on 21st.dev. */
+@keyframes reveal-project-media {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-project-revealed] .portfolio-project-media {
+    animation: reveal-project-media 680ms cubic-bezier(0.76, 0, 0.24, 1);
+  }
+}

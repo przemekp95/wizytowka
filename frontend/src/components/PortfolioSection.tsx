@@ -142,24 +142,30 @@ export default function PortfolioSection({
                         </span>
                       )}
                     </div>
-                    <div
+                    <motion.div
+                      onViewportEnter={(entry) =>
+                        entry?.target.setAttribute('data-project-revealed', '')
+                      }
+                      viewport={{ once: true, amount: 0.14 }}
                       className={`relative mt-6 overflow-hidden ${
                         item.isLogo
                           ? 'aspect-[16/9] bg-white lg:aspect-[4/3]'
                           : 'aspect-[4/3] bg-white/5'
                       }`}
                     >
-                      <Image
-                        src={item.img}
-                        alt=""
-                        fill
-                        className={`${
-                          item.isLogo ? 'object-contain bg-white p-8' : 'object-cover'
-                        } transition-transform duration-700 group-hover:scale-[1.025]`}
-                        sizes="(min-width: 1024px) 34vw, 100vw"
-                        unoptimized
-                      />
-                    </div>
+                      <div className="portfolio-project-media absolute inset-0">
+                        <Image
+                          src={item.img}
+                          alt=""
+                          fill
+                          className={`${
+                            item.isLogo ? 'object-contain bg-white p-8' : 'object-cover'
+                          } motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-[1.025]`}
+                          sizes="(min-width: 1024px) 34vw, 100vw"
+                          unoptimized
+                        />
+                      </div>
+                    </motion.div>
                   </div>
 
                   <div>
