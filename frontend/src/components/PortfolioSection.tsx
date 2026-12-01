@@ -1,6 +1,8 @@
 'use client';
 
 import Image from 'next/image';
+import Link from 'next/link';
+import { casnCaseStudyPath } from '@/lib/site-url';
 import { motion } from 'framer-motion';
 
 interface PortfolioItem {
@@ -75,6 +77,7 @@ export default function PortfolioSection({
     stack: 'Stack',
     liveProof: locale === 'en' ? 'View project' : 'Zobacz projekt',
     sourceRepository: locale === 'en' ? 'Code on GitHub' : 'Kod na GitHubie',
+    casnCaseStudy: locale === 'en' ? 'Read the CASN case study' : 'Przeczytaj opis migracji CASN',
   };
   const t = (key: keyof typeof fallback) => translations[key] ?? fallback[key];
   const projectCount = items.length;
@@ -240,6 +243,14 @@ export default function PortfolioSection({
                     </div>
 
                     <div className="mt-8 flex flex-wrap gap-x-7 gap-y-3">
+                      {item.slug === 'casn-modernization' && (
+                        <Link
+                          href={`/${locale}${casnCaseStudyPath}`}
+                          className="border-b border-cyan-300 pb-1 text-sm font-semibold text-white transition-colors hover:text-cyan-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+                        >
+                          {t('casnCaseStudy')}
+                        </Link>
+                      )}
                       {href.trim() && (
                         <a
                           href={href}
