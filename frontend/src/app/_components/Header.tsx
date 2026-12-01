@@ -1,173 +1,154 @@
 'use client';
+
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X } from 'lucide-react';
-import LanguageSwitcher from './LanguageSwitcher';
+import { ArrowRight, Menu, X } from 'lucide-react';
 import { buildLocaleRootHref, buildLocalizedHashHref } from '@/lib/routing';
-
-type HeaderTranslations = Record<string, string>;
+import LanguageSwitcher from './LanguageSwitcher';
 
 type HeaderProps = {
-  translations: HeaderTranslations;
+  translations: Record<string, string>;
 };
 
+const sections = ['portfolio', 'about', 'skills', 'contact'] as const;
+const focus =
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300';
+const navLink =
+  'rounded-lg px-3 text-sm font-medium text-slate-200 transition-colors hover:bg-white/10 hover:text-white';
+const contactLink =
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-cyan-300 px-3 text-sm font-semibold text-slate-950 transition-colors hover:bg-cyan-200';
+
+// Adapts the desktop links, actions, and mobile disclosure from Babelize's MIT-licensed NavBar.
 export default function Header({ translations }: HeaderProps) {
   const headerRef = useRef<HTMLElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const homeHref = buildLocaleRootHref(pathname);
-  const sectionHref = (hash: string) => buildLocalizedHashHref(pathname, hash);
+  const sectionHref = (section: (typeof sections)[number]) =>
+    buildLocalizedHashHref(pathname, section);
+  const t = (key: string) => translations[key] || key;
 
-  useEffect(() => {
-    const el = headerRef.current;
-    if (!el) return;
-
-    const onScroll = () => {
-      const scrolled = window.scrollY > 8;
-      el.classList.toggle('scrolled', scrolled);
-    };
-
-    onScroll(); // Apply initial state after refresh.
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  // Close mobile menu on outside click or scroll
   useEffect(() => {
     if (!isMobileMenuOpen) return;
 
-    const handleClickOutside = (event: MouseEvent) => {
-      if (headerRef.current && !headerRef.current.contains(event.target as Node)) {
+    const closeOnOutsidePointer = (event: PointerEvent) => {
+      if (event.target instanceof Node && !headerRef.current?.contains(event.target)) {
         setIsMobileMenuOpen(false);
       }
     };
-
-    const handleScroll = () => {
-      setIsMobileMenuOpen(false);
+    const desktop = window.matchMedia('(min-width: 64rem)');
+    const closeOnDesktop = (event: MediaQueryListEvent) => {
+      if (event.matches) setIsMobileMenuOpen(false);
     };
 
-    document.addEventListener('mousedown', handleClickOutside);
-    window.addEventListener('scroll', handleScroll, { passive: true });
-
+    document.addEventListener('pointerdown', closeOnOutsidePointer);
+    desktop.addEventListener('change', closeOnDesktop);
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      window.removeEventListener('scroll', handleScroll);
+      document.removeEventListener('pointerdown', closeOnOutsidePointer);
+      desktop.removeEventListener('change', closeOnDesktop);
     };
   }, [isMobileMenuOpen]);
 
-  const t = (key: string) => translations[key] || key;
-
   return (
-    <header ref={headerRef} className="site-header sticky top-0 z-40">
-      <nav className="mx-auto max-w-6xl px-4 h-14 flex items-center justify-between">
-        <Link className="brand" href={homeHref}>
-          Przemysław Pietrzak
-        </Link>
-
-        {/* Desktop Navigation */}
-        <div className="hidden sm:flex items-center gap-6 text-sm">
-          <Link className="nav-link" href={sectionHref('#portfolio')}>
-            {t('portfolio')}
-          </Link>
-          <Link className="nav-link" href={sectionHref('#about')}>
-            {t('about')}
-          </Link>
-          <Link className="nav-link" href={sectionHref('#skills')}>
-            {t('skills')}
-          </Link>
-          <Link className="nav-link" href={sectionHref('#contact')}>
-            {t('contact')}
-          </Link>
-        </div>
-
-        {/* Desktop Controls */}
-        <div className="hidden sm:flex items-center gap-4">
-          <LanguageSwitcher />
-          <Link className="nav-btn" href={sectionHref('#contact')}>
-            {t('contactMe')}
-          </Link>
-        </div>
-
-        {/* Mobile Menu Button */}
-        <button
-          className="sm:hidden p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          aria-label="Toggle mobile menu"
-          aria-expanded={isMobileMenuOpen}
-          aria-controls="mobile-navigation"
-        >
-          {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-        </button>
-      </nav>
-
-      {/* Mobile Navigation Menu */}
-      <AnimatePresence>
-        {isMobileMenuOpen && (
-          <motion.div
-            id="mobile-navigation"
-            className="sm:hidden absolute top-14 left-0 right-0 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700 shadow-lg"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{
-              duration: 0.3,
-              ease: 'easeInOut',
-              opacity: { duration: 0.2 },
-              height: { duration: 0.25 },
-            }}
+    <header
+      ref={headerRef}
+      className="site-header sticky top-0 z-40 bg-slate-950 text-slate-100 shadow-[inset_0_-1px_0_0_rgb(255_255_255_/_0.12)]"
+    >
+      <nav
+        aria-label={t('navigationLabel')}
+        className="relative mx-auto max-w-6xl px-4"
+        onKeyDown={(event) => {
+          if (event.key === 'Escape' && isMobileMenuOpen) {
+            event.preventDefault();
+            setIsMobileMenuOpen(false);
+            menuButtonRef.current?.focus();
+          }
+        }}
+      >
+        <div className="flex h-14 items-center justify-between gap-4">
+          <Link
+            className={`min-w-0 truncate rounded-sm text-base font-semibold tracking-tight text-white sm:text-lg ${focus}`}
+            href={homeHref}
+            onClick={() => setIsMobileMenuOpen(false)}
           >
-            <div className="px-4 py-6 flex flex-col space-y-4">
-              <motion.div
-                className="flex items-center justify-center mb-4"
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.1, duration: 0.2 }}
-              >
-                <LanguageSwitcher />
-              </motion.div>
+            Przemysław Pietrzak
+          </Link>
 
-              {[
-                { href: sectionHref('#portfolio'), key: 'portfolio' },
-                { href: sectionHref('#about'), key: 'about' },
-                { href: sectionHref('#skills'), key: 'skills' },
-                { href: sectionHref('#contact'), key: 'contact' },
-              ].map((item, index) => (
-                <motion.div
-                  key={item.key}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.1 + index * 0.05, duration: 0.2 }}
-                >
-                  <Link
-                    className="nav-link block py-2 text-center hover:bg-gray-50 dark:hover:bg-gray-800 rounded transition-colors"
-                    href={item.href}
-                    onClick={() => setIsMobileMenuOpen(false)}
-                  >
-                    {t(item.key)}
-                  </Link>
-                </motion.div>
-              ))}
-
-              <motion.div
-                className="pt-4 border-t border-gray-200 dark:border-gray-700"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4, duration: 0.2 }}
-              >
+          <ul className="hidden items-center gap-1 lg:flex">
+            {sections.map((section) => (
+              <li key={section}>
                 <Link
-                  className="nav-btn block w-full text-center py-3"
-                  href={sectionHref('#contact')}
+                  className={`inline-flex h-9 items-center whitespace-nowrap ${navLink} ${focus}`}
+                  href={sectionHref(section)}
+                >
+                  {t(section)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+
+          <div className="hidden shrink-0 items-center gap-2 lg:flex">
+            <LanguageSwitcher />
+            <Link className={`h-9 ${contactLink} ${focus}`} href={sectionHref('contact')}>
+              {t('contactMe')}
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <button
+            ref={menuButtonRef}
+            type="button"
+            className={`grid size-11 shrink-0 place-items-center rounded-lg border border-white/15 bg-slate-900 hover:bg-slate-800 lg:hidden ${focus}`}
+            onClick={() => setIsMobileMenuOpen((open) => !open)}
+            aria-label={t('toggleMenu')}
+            aria-expanded={isMobileMenuOpen}
+            aria-controls="mobile-navigation"
+          >
+            {isMobileMenuOpen ? (
+              <X className="size-5" aria-hidden="true" />
+            ) : (
+              <Menu className="size-5" aria-hidden="true" />
+            )}
+          </button>
+        </div>
+
+        <div
+          id="mobile-navigation"
+          hidden={!isMobileMenuOpen}
+          className="absolute inset-x-0 top-full max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-y-contain rounded-b-2xl border border-white/15 bg-slate-900 p-4 shadow-xl shadow-black/30 sm:right-4 sm:left-auto sm:w-88 lg:hidden"
+        >
+          <ul className="space-y-1">
+            {sections.map((section) => (
+              <li key={section}>
+                <Link
+                  className={`flex min-h-11 items-center ${navLink} ${focus}`}
+                  href={sectionHref(section)}
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
-                  {t('contactMe')}
+                  {t(section)}
                 </Link>
-              </motion.div>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-3 space-y-3 border-t border-white/15 pt-3">
+            <div className="flex items-center justify-between gap-3 px-3 text-sm text-slate-300">
+              <span>{t('languageLabel')}</span>
+              <LanguageSwitcher inline />
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            <Link
+              className={`min-h-11 w-full ${contactLink} ${focus}`}
+              href={sectionHref('contact')}
+              onClick={() => setIsMobileMenuOpen(false)}
+            >
+              {t('contactMe')}
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+      </nav>
     </header>
   );
 }

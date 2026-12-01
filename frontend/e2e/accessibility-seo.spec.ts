@@ -96,15 +96,102 @@ test('localized metadata and accessible chat controls', async ({ page }) => {
   await expect(openChat).toBeFocused();
 });
 
-test('mobile navigation exposes its expanded state', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(`${appBaseUrl}/pl`);
+test('low mobile navigation scrolls, preserves language routing, and closes with Escape', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 300 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(`${appBaseUrl}/pl#about`);
 
-  const menuButton = page.getByRole('button', { name: /toggle mobile menu/i });
-  await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
-  await menuButton.click();
-  await expect(menuButton).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.locator('#mobile-navigation')).toBeVisible();
+  const toggle = page.getByRole('banner').locator('button[aria-controls="mobile-navigation"]');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await toggle.click();
+  const panel = page.locator('#mobile-navigation');
+  await expect(panel).toBeVisible();
+
+  await expect
+    .poll(() =>
+      panel.evaluate((element) => {
+        const { bottom } = element.getBoundingClientRect();
+        return bottom <= window.innerHeight && element.scrollHeight > element.clientHeight;
+      })
+    )
+    .toBe(true);
+  await panel.hover();
+  await page.mouse.wheel(0, 900);
+  await expect.poll(() => panel.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(panel.getByRole('link', { name: 'Napisz do mnie' })).toBeInViewport();
+
+  await panel.getByRole('link', { name: 'Portfolio' }).focus();
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  await expect(toggle).toBeFocused();
+
+  await toggle.click();
+  await panel.getByRole('button', { name: 'English' }).click();
+  await expect(page).toHaveURL(/\/en#about$/);
+});
+
+test('header switches at 1024px and keeps desktop labels on one row', async ({ page }) => {
+  for (const locale of ['pl', 'en']) {
+    await page.setViewportSize({ width: 768, height: 900 });
+    await page.goto(`${appBaseUrl}/${locale}`);
+    const header = page.getByRole('banner');
+    const toggle = header.locator('button[aria-controls="mobile-navigation"]');
+    const portfolio = header.getByRole('link', { name: 'Portfolio' });
+    await expect(toggle).toBeVisible();
+    await expect(portfolio).toBeHidden();
+    await page.setViewportSize({ width: 1023, height: 900 });
+    await expect(toggle).toBeVisible();
+    await page.setViewportSize({ width: 1024, height: 900 });
+    await expect(toggle).toBeHidden();
+    await expect(portfolio).toBeVisible();
+
+    expect(
+      await header.evaluate((element) => {
+        const row = element.querySelector('nav')!.firstElementChild!;
+        const visible = [...row.querySelectorAll('a,button')].filter(
+          (item) => item.getClientRects().length
+        );
+        return visible.every((item) => {
+          const box = item.getBoundingClientRect();
+          const text = document.createRange();
+          text.selectNodeContents(item);
+          return (
+            box.right <= innerWidth &&
+            box.left >= 0 &&
+            item.scrollWidth <= item.clientWidth &&
+            text.getBoundingClientRect().height <= box.height
+          );
+        });
+      })
+    ).toBe(true);
+  }
+});
+
+test('sticky header keeps its dark background when scrolling with a light system theme', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+  await page.goto(`${appBaseUrl}/pl`);
+  const header = page.getByRole('banner');
+  const toggle = header.locator('button[aria-controls="mobile-navigation"]');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await toggle.click();
+
+  const background = await header.evaluate((element) => getComputedStyle(element).backgroundColor);
+  await page.evaluate(() => window.scrollTo({ top: 500, behavior: 'instant' }));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  const scrolledBackground = await header.evaluate(async (element) => {
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    await Promise.all(element.getAnimations().map((animation) => animation.finished));
+    return getComputedStyle(element).backgroundColor;
+  });
+  expect(scrolledBackground).toBe(background);
+  expect(background).not.toBe('rgb(255, 255, 255)');
 });
 
 test('localized desktop and mobile pages have no automated WCAG A/AA violations', async ({

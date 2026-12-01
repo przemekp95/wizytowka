@@ -5,27 +5,13 @@ import Header from '../Header';
 
 let mockPathnameValue = '/en';
 
-// Mock framer-motion
-vi.mock('framer-motion', () => ({
-  AnimatePresence: ({ children }: React.PropsWithChildren) => <>{children}</>,
-  motion: {
-    div: ({ children, ...props }: React.PropsWithChildren<{ [key: string]: unknown }>) => (
-      <div {...props}>{children}</div>
-    ),
-
-    nav: ({ children, ...props }: React.PropsWithChildren<{ [key: string]: unknown }>) => (
-      <nav {...props}>{children}</nav>
-    ),
-
-    ul: ({ children, ...props }: React.PropsWithChildren<{ [key: string]: unknown }>) => (
-      <ul {...props}>{children}</ul>
-    ),
-
-    li: ({ children, ...props }: React.PropsWithChildren<{ [key: string]: unknown }>) => (
-      <li {...props}>{children}</li>
-    ),
-  },
-}));
+vi.stubGlobal(
+  'matchMedia',
+  vi.fn(() => ({
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  }))
+);
 
 // Mock next/navigation
 vi.mock('next/navigation', () => ({
@@ -36,9 +22,11 @@ const navTranslations = {
   portfolio: 'Portfolio',
   about: 'About me',
   skills: 'Skills',
-  techAnalysis: 'Analysis',
   contact: 'Contact',
   contactMe: 'Contact me',
+  toggleMenu: 'Toggle mobile menu',
+  navigationLabel: 'Main navigation',
+  languageLabel: 'Language',
 };
 
 describe('Header', () => {
@@ -104,6 +92,6 @@ describe('Header', () => {
     await userEvent.click(toggle);
 
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    expect(document.getElementById('mobile-navigation')).toBeInTheDocument();
+    expect(document.getElementById('mobile-navigation')).toBeVisible();
   });
 });
