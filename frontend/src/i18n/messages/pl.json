@@ -30,8 +30,6 @@
     "name": "Imię i nazwisko",
     "email": "E-mail",
     "message": "Wiadomość",
-    "placeholderName": "Wpisz swoje pełne imię i nazwisko",
-    "placeholderEmail": "Wprowadź swój adres e-mail",
     "placeholderMessage": "Napisz swoją wiadomość tutaj...",
     "maxChars": "Maksymalnie 2000 znaków",
     "send": "Wyślij",

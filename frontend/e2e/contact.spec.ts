@@ -56,3 +56,62 @@ test('wysyłanie formularza kontaktowego (onepager)', async ({ page }) => {
   await expect(page.getByText(/Message sent/i)).toBeVisible();
   expect(zodIssues).toEqual([]);
 });
+
+test('keeps the contact heading and fields in the responsive section layout', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const [locale, title] of [
+    ['pl', 'Kontakt'],
+    ['en', 'Contact'],
+  ]) {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`/${locale}#contact`);
+
+    const section = page.getByRole('region', { name: title, exact: true });
+    const heading = section.getByRole('heading', { name: title, level: 2, exact: true });
+    const form = section.getByRole('form', { name: title, exact: true });
+    const name = form.getByTestId('contact-name');
+    const email = form.getByTestId('contact-email');
+
+    await expect(heading).toHaveCount(1, { timeout: 5000 });
+    await expect(name).toHaveAttribute('autocomplete', 'name');
+    await expect(email).toHaveAttribute('autocomplete', 'email');
+    const desktop = await section.evaluate((element) => {
+      const heading = element.querySelector('h2')!.getBoundingClientRect();
+      const form = element.querySelector('form')!.getBoundingClientRect();
+      const name = element.querySelector('#contact-name')!.getBoundingClientRect();
+      const email = element.querySelector('#contact-email')!.getBoundingClientRect();
+      return {
+        formRightOfHeading: form.left > heading.left,
+        fieldsInOneRow: name.top === email.top,
+      };
+    });
+    expect(desktop).toEqual({ formRightOfHeading: true, fieldsInOneRow: true });
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect
+      .poll(() =>
+        section.evaluate((element) => {
+          const box = (selector: string) =>
+            element.querySelector(selector)!.getBoundingClientRect();
+          const heading = box('h2');
+          const name = box('#contact-name');
+          const email = box('#contact-email');
+          const message = box('#contact-message');
+          const counter = box('#contact-message-help');
+
+          return {
+            headingAboveForm: heading.bottom < name.top,
+            fieldsStacked: name.bottom < email.top,
+            counterBelowMessage: message.bottom < counter.top,
+            messageWithinViewport: message.right < window.innerWidth,
+          };
+        })
+      )
+      .toEqual({
+        headingAboveForm: true,
+        fieldsStacked: true,
+        counterBelowMessage: true,
+        messageWithinViewport: true,
+      });
+  }
+});
