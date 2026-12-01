@@ -1,9 +1,8 @@
 import '@/styles/custom.scss';
 import PortfolioHero from '@/app/_components/PortfolioHero';
 import { AboutHeading, SkillGroupReveal } from '@/app/_components/PortfolioSectionMotion';
-import Script from 'next/script';
 import { notFound } from 'next/navigation';
-import { headers } from 'next/headers';
+import { resolveSiteUrl } from '@/lib/site-url';
 
 import Header from '@/app/_components/Header';
 import ContactForm from '@/app/_components/ContactForm';
@@ -130,7 +129,6 @@ function createTranslator(messages: TranslationMessages) {
 
 export default async function OnePager({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  const nonce = (await headers()).get('x-nonce') ?? undefined;
 
   if (!['pl', 'en'].includes(locale)) {
     notFound();
@@ -175,9 +173,11 @@ export default async function OnePager({ params }: { params: Promise<{ locale: s
     },
   ];
 
+  const siteUrl = resolveSiteUrl();
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Person',
+    '@id': `${siteUrl}/#person`,
     name: 'Przemysław Pietrzak',
     jobTitle: 'Full-stack TypeScript Developer',
     description:
@@ -205,11 +205,7 @@ export default async function OnePager({ params }: { params: Promise<{ locale: s
       name: 'Full-stack TypeScript Developer',
       occupationalCategory: 'Software Development',
     },
-    sameAs: [
-      'https://github.com/przemekp95',
-      'https://www.linkedin.com/in/przempietrzak/',
-      'https://pietrzakprzemyslaw.pl',
-    ],
+    sameAs: ['https://github.com/przemekp95', 'https://www.linkedin.com/in/przempietrzak/'],
     nationality: {
       '@type': 'Country',
       name: 'Poland',
@@ -226,18 +222,17 @@ export default async function OnePager({ params }: { params: Promise<{ locale: s
         alternateName: 'en',
       },
     ],
-    url: `https://pietrzakprzemyslaw.pl/${locale}`,
+    url: siteUrl,
     image: 'https://wizytowka.s3.eu-north-1.amazonaws.com/PP-2-JPG-01.webp',
   };
 
   return (
     <>
-      <Script
+      <script
         id="structured-data"
-        nonce={nonce}
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd),
+          __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c'),
         }}
       />
       <ThreeBackground />

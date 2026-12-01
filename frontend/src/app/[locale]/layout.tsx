@@ -1,17 +1,11 @@
 import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
+import { resolveSiteUrl } from '@/lib/site-url';
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
 };
-
-const defaultSiteUrl = 'https://pietrzakprzemyslaw.pl';
-
-function resolveSiteUrl(): string {
-  const configuredSiteUrl = process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL;
-  return (configuredSiteUrl?.trim() || defaultSiteUrl).replace(/\/+$/, '');
-}
 
 export async function generateMetadata({
   params,
