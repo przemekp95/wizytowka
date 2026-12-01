@@ -3,6 +3,65 @@ import AxeBuilder from '@axe-core/playwright';
 
 const appBaseUrl = process.env.E2E_BASE_URL ?? '';
 
+const siteUrl = 'https://pietrzakprzemyslaw.pl';
+
+test('localized pages provide server-rendered identity', async ({ request }) => {
+  for (const locale of ['pl', 'en']) {
+    const response = await request.get(`${appBaseUrl}/${locale}`);
+    const markup = await response.text();
+    const jsonLd = markup.match(/<script[^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/s);
+    expect(jsonLd?.[1]).toBeDefined();
+    expect(JSON.parse(jsonLd![1])).toMatchObject({
+      '@type': 'Person',
+      '@id': `${siteUrl}/#person`,
+    });
+  }
+});
+
+test('localized pages provide one contact heading for the named form', async ({ page }) => {
+  for (const [locale, title] of [
+    ['pl', 'Kontakt'],
+    ['en', 'Contact'],
+  ]) {
+    await page.goto(`${appBaseUrl}/${locale}#contact`);
+    const contact = page.locator('#contact');
+    await expect(contact.getByRole('heading', { name: title, exact: true })).toHaveCount(1, {
+      timeout: 2000,
+    });
+    await expect(contact.getByRole('form', { name: title })).toHaveCount(1);
+  }
+});
+
+test('CASN case study has localized URLs, proof links and sitemap entries', async ({
+  request,
+  page,
+}) => {
+  const path = '/portfolio/casn';
+  for (const locale of ['pl', 'en']) {
+    const url = `${siteUrl}/${locale}${path}`;
+    const response = await page.goto(`${appBaseUrl}/${locale}${path}`);
+    expect(response?.status()).toBe(200);
+    await expect(
+      page.getByRole('heading', { level: 1, name: /CASN.*Laravel.*Next.js/ })
+    ).toBeVisible();
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', url);
+    await expect(page.locator('link[hreflang="pl"]')).toHaveAttribute(
+      'href',
+      `${siteUrl}/pl${path}`
+    );
+    await expect(page.locator('link[hreflang="en"]')).toHaveAttribute(
+      'href',
+      `${siteUrl}/en${path}`
+    );
+    await expect(
+      page.locator('main a[href="https://github.com/przemekp95/casnnext"]')
+    ).toBeVisible();
+  }
+  const sitemap = await request.get(`${appBaseUrl}/sitemap.xml`);
+  expect(await sitemap.text()).toContain(`${siteUrl}/pl${path}`);
+  expect(await sitemap.text()).toContain(`${siteUrl}/en${path}`);
+});
+
 test('localized metadata and accessible chat controls', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const response = await page.goto(`${appBaseUrl}/en`);

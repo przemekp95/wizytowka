@@ -1,23 +1,20 @@
 import type { MetadataRoute } from 'next';
 
-const defaultBaseUrl = 'https://pietrzakprzemyslaw.pl';
+import { casnCaseStudyPath, resolveSiteUrl } from '@/lib/site-url';
+
 const localizedPaths = ['/en', '/pl'];
 
-function resolveBaseUrl(): string {
-  const configuredBaseUrl = process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL;
-  const baseUrl = configuredBaseUrl?.trim() || defaultBaseUrl;
-
-  return baseUrl.replace(/\/+$/, '');
-}
-
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = resolveBaseUrl();
+  const baseUrl = resolveSiteUrl();
   const lastModified = new Date();
 
-  return localizedPaths.map((path) => ({
-    url: `${baseUrl}${path}`,
-    lastModified,
-    changeFrequency: 'weekly',
-    priority: 1,
-  }));
+  return localizedPaths.flatMap((path) => [
+    {
+      url: `${baseUrl}${path}`,
+      lastModified,
+      changeFrequency: 'weekly',
+      priority: 1,
+    },
+    { url: `${baseUrl}${path}${casnCaseStudyPath}` },
+  ]);
 }

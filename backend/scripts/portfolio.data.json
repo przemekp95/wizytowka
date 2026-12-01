@@ -131,20 +131,20 @@
     "title_en": "CASN — from Laravel to Next.js",
     "slug": "casn-modernization",
     "href": "https://casn.pl",
-    "desc": "Modernizacja serwisu z Laravel i Blade do platformy publikacyjnej opartej na Next.js, MySQL i Strapi.",
-    "desc_en": "A Laravel and Blade site modernized into a publishing platform based on Next.js, MySQL and Strapi.",
+    "desc": "Przeniosłem serwis analityczny CASN z Laravel i Blade do Next.js i TypeScript, oddzielając pracę redakcji od publicznego odczytu w MySQL. Nowa wersja działa na casn.pl.",
+    "desc_en": "I migrated the CASN publishing site from Laravel and Blade to Next.js and TypeScript, separating editorial work from public reads in MySQL. The new version is live at casn.pl.",
     "problem": "Przenieść wieloletnie analizy do nowej platformy redakcyjnej, zachowując publiczny dostęp do treści i porządek w materiałach.",
     "problem_en": "Move years of analyses to a new publishing platform while keeping the content public and well organized.",
     "role": "Tworzyłem i utrzymywałem obie wersje serwisu oraz pracowałem nad migracją treści i infrastruktury publikacji.",
     "role_en": "I built and maintained both versions of the site and worked on migrating the content and publishing infrastructure.",
     "decisions": [
       "W wersji Laravel uporządkowałem autorów, artykuły, routing i sitemapę we wspólnym rejestrze treści.",
-      "W nowej wersji rozdzieliłem CMS Strapi od publicznego modelu danych w MySQL.",
+      "W nowej wersji oddzieliłem panel redakcyjny od publicznego odczytu opublikowanych treści w MySQL.",
       "Frontend przeniosłem do Next.js i TypeScript, a runtime ujednoliciłem przez Docker i Nginx."
     ],
     "decisions_en": [
       "In the Laravel version, I brought authors, articles, routing and the sitemap into one content registry.",
-      "In the new version, I separated Strapi CMS from the public data model in MySQL.",
+      "In the new version, I separated the editorial dashboard from public reads of published content in MySQL.",
       "I moved the frontend to Next.js and TypeScript and standardized the runtime with Docker and Nginx."
     ],
     "result": "Nowa wersja działa na casn.pl. Starszy serwis Laravel pozostał publicznym punktem odniesienia dla migracji.",
@@ -158,7 +158,6 @@
       "TypeScript",
       "TypeORM",
       "MySQL 8",
-      "Strapi 5",
       "Docker",
       "Nginx"
     ],
@@ -237,7 +236,7 @@
     "slug": "casn-nextjs",
     "href": "https://casn.pl",
     "desc": "Historyczna osobna karta, połączona publicznie w case study modernizacji CASN.",
-    "tags": ["Next.js", "React", "TypeScript", "MySQL", "Strapi"],
+    "tags": ["Next.js", "React", "TypeScript", "MySQL"],
     "img": "/portfolio/casn-next.jpg",
     "category": "web-app",
     "repoUrl": "https://github.com/przemekp95/casnnext",

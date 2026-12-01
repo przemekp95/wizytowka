@@ -48,7 +48,7 @@ const polishDefaults: ContactTranslations = {
   sendError: 'Błąd wysyłki',
   unknownError: 'Nieznany błąd',
   title: 'Kontakt',
-  description: 'Napisz wiadomość - odpowiem możliwie szybko.',
+  description: 'Napisz w sprawie rekrutacji, projektu lub współpracy.',
   namePlaceholder: 'Imię i nazwisko',
   emailPlaceholder: 'E-mail',
   messagePlaceholder: 'Treść wiadomości...',
@@ -70,7 +70,7 @@ const englishDefaults: ContactTranslations = {
   sendError: 'Send error',
   unknownError: 'Unknown error',
   title: 'Contact',
-  description: "Send a message - I'll respond as soon as possible.",
+  description: 'Get in touch about a role, a project, or working together.',
   namePlaceholder: 'Enter your full name',
   emailPlaceholder: 'Enter your email address',
   messagePlaceholder: 'Write your message here...',
@@ -170,6 +170,7 @@ export default function ContactSection({ locale, translations }: ContactSectionP
 
   return (
     <motion.form
+      aria-label={t('title')}
       onSubmit={handleSubmit(onSubmit)}
       onChange={() => {
         if (status === 'sent') setStatus('idle');
@@ -180,12 +181,7 @@ export default function ContactSection({ locale, translations }: ContactSectionP
       transition={{ duration: 0.6 }}
       viewport={{ once: true }}
     >
-      <div className="text-center space-y-2">
-        <h2 className="text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white">
-          {t('title')}
-        </h2>
-        <p className="text-sm text-gray-600 dark:text-gray-300">{t('description')}</p>
-      </div>
+      <p className="text-center text-sm text-gray-600 dark:text-gray-300">{t('description')}</p>
 
       <input
         type="hidden"
