@@ -3,8 +3,8 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { motion, AnimatePresence } from 'framer-motion';
-import { CheckCircle, AlertCircle, Loader2, Mail, User, MessageSquare } from 'lucide-react';
+import { AlertCircle, CheckCircle, Loader2, Send } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 const CONTACT_API_ROUTE = '/api/contact';
 const MAX_MESSAGE_LENGTH = 2000;
@@ -13,15 +13,9 @@ const MAX_MESSAGE_LENGTH = 2000;
 z.config({ jitless: true });
 
 const contactSchema = z.object({
-  name: z
-    .string()
-    .min(2, 'Imię musi mieć przynajmniej 2 znaki')
-    .max(100, 'Imię nie może być dłuższe niż 100 znaków'),
-  email: z.string().email('Nieprawidłowy adres email').min(1, 'Adres email jest wymagany'),
-  message: z
-    .string()
-    .min(10, 'Wiadomość musi mieć przynajmniej 10 znaków')
-    .max(MAX_MESSAGE_LENGTH, 'Wiadomość nie może być dłuższa niż 2000 znaków'),
+  name: z.string().min(2, 'nameTooShort').max(100, 'nameTooLong'),
+  email: z.string().email('invalidEmail'),
+  message: z.string().min(10, 'messageTooShort').max(MAX_MESSAGE_LENGTH, 'messageTooLong'),
   website: z.string().default(''),
 });
 
@@ -44,13 +38,14 @@ const polishDefaults: ContactTranslations = {
   sentButton: 'Wysłano',
   retryButton: 'Spróbuj ponownie',
   success: 'Wiadomość wysłana',
-  error: 'Uzupełnij wszystkie pola.',
   sendError: 'Błąd wysyłki',
   unknownError: 'Nieznany błąd',
   title: 'Kontakt',
-  description: 'Napisz w sprawie rekrutacji, projektu lub współpracy.',
-  namePlaceholder: 'Imię i nazwisko',
-  emailPlaceholder: 'E-mail',
+  nameTooShort: 'Imię i nazwisko muszą mieć co najmniej 2 znaki.',
+  nameTooLong: 'Imię i nazwisko mogą mieć najwyżej 100 znaków.',
+  invalidEmail: 'Wpisz poprawny adres e-mail.',
+  messageTooShort: 'Wiadomość musi mieć co najmniej 10 znaków.',
+  messageTooLong: 'Wiadomość może mieć najwyżej 2000 znaków.',
   messagePlaceholder: 'Treść wiadomości...',
   privacyNotice:
     'Imię, e-mail, wiadomość i techniczne dane połączenia są używane wyłącznie do obsługi zapytania i przechowywane maksymalnie przez 90 dni.',
@@ -66,13 +61,14 @@ const englishDefaults: ContactTranslations = {
   sentButton: 'Sent',
   retryButton: 'Try again',
   success: 'Message sent',
-  error: 'Fill in all fields.',
   sendError: 'Send error',
   unknownError: 'Unknown error',
   title: 'Contact',
-  description: 'Get in touch about a role, a project, or working together.',
-  namePlaceholder: 'Enter your full name',
-  emailPlaceholder: 'Enter your email address',
+  nameTooShort: 'Enter at least 2 characters for your name.',
+  nameTooLong: 'Enter no more than 100 characters for your name.',
+  invalidEmail: 'Enter a valid email address.',
+  messageTooShort: 'Enter at least 10 characters for your message.',
+  messageTooLong: 'Enter no more than 2000 characters for your message.',
   messagePlaceholder: 'Write your message here...',
   privacyNotice:
     'Your name, email, message and technical connection data are used only to handle your enquiry and stored for up to 90 days.',
@@ -86,7 +82,9 @@ const nameErrorId = 'contact-name-error';
 const emailErrorId = 'contact-email-error';
 const messageErrorId = 'contact-message-error';
 const messageHelpId = 'contact-message-help';
-const statusId = 'contact-status';
+const fieldClassName =
+  'block w-full rounded-lg border border-gray-500 bg-gray-950/60 px-3.5 py-3 text-base text-white placeholder:text-gray-400 focus:border-cyan-300 focus:outline-none focus:ring-2 focus:ring-cyan-300/30 aria-invalid:border-rose-400';
+const labelClassName = 'block text-sm font-medium text-gray-100';
 
 function joinIds(...ids: Array<string | undefined | false>): string | undefined {
   const filtered = ids.filter(Boolean);
@@ -112,8 +110,6 @@ export default function ContactSection({ locale, translations }: ContactSectionP
   });
 
   const messageLength = watch('message')?.length || 0;
-  const maxLength = MAX_MESSAGE_LENGTH;
-  const messageProgress = (messageLength / maxLength) * 100;
 
   const defaults = locale === 'pl' ? polishDefaults : englishDefaults;
 
@@ -169,20 +165,14 @@ export default function ContactSection({ locale, translations }: ContactSectionP
   };
 
   return (
-    <motion.form
+    <form
       aria-label={t('title')}
       onSubmit={handleSubmit(onSubmit)}
       onChange={() => {
         if (status === 'sent') setStatus('idle');
       }}
-      className="w-full max-w-xl mx-auto space-y-6 bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-xl border border-gray-200 dark:border-gray-700"
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6 }}
-      viewport={{ once: true }}
+      className="min-w-0 space-y-5 rounded-2xl border border-white/15 bg-gray-900 p-5 shadow-lg shadow-black/20 sm:p-8"
     >
-      <p className="text-center text-sm text-gray-600 dark:text-gray-300">{t('description')}</p>
-
       <input
         type="hidden"
         {...register('website')}
@@ -192,237 +182,119 @@ export default function ContactSection({ locale, translations }: ContactSectionP
         aria-hidden="true"
       />
 
-      {/* Name Field */}
-      <motion.div
-        className="space-y-2"
-        initial={{ opacity: 0, x: -50 }}
-        whileInView={{ opacity: 1, x: 0 }}
-        transition={{ delay: 0.3, duration: 0.5 }}
-        viewport={{ once: true }}
-      >
-        <label
-          htmlFor={nameInputId}
-          className="flex items-center text-sm font-medium text-gray-700 dark:text-gray-300"
-        >
-          <User className="w-4 h-4 mr-2 text-indigo-500" />
-          {t('name')}
-          <span className="text-red-500 ml-1">*</span>
-        </label>
-        <div className="relative">
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div className="min-w-0 space-y-2">
+          <label htmlFor={nameInputId} className={labelClassName}>
+            {t('name')}
+          </label>
           <input
             id={nameInputId}
             {...register('name')}
-            className="w-full px-4 py-3 border-2 border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all duration-200 outline-none"
-            placeholder={
-              translations.namePlaceholder ?? translations.placeholderName ?? t('namePlaceholder')
-            }
+            className={fieldClassName}
+            autoComplete="name"
+            required
             data-testid="contact-name"
             aria-invalid={Boolean(errors.name)}
-            aria-describedby={joinIds(errors.name && nameErrorId)}
+            aria-describedby={errors.name ? nameErrorId : undefined}
           />
-          <AnimatePresence>
-            {errors.name && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.8 }}
-                id={nameErrorId}
-                className="absolute -bottom-6 left-0 text-red-500 text-xs flex items-center"
-                role="alert"
-                aria-live="assertive"
-              >
-                <AlertCircle className="w-3 h-3 mr-1" />
-                {errors.name.message}
-              </motion.div>
-            )}
-          </AnimatePresence>
+          {errors.name?.message && (
+            <p id={nameErrorId} className="text-sm text-rose-300" role="alert">
+              {t(errors.name.message)}
+            </p>
+          )}
         </div>
-      </motion.div>
 
-      {/* Email Field */}
-      <motion.div
-        className="space-y-2"
-        initial={{ opacity: 0, x: 50 }}
-        whileInView={{ opacity: 1, x: 0 }}
-        transition={{ delay: 0.4, duration: 0.5 }}
-        viewport={{ once: true }}
-      >
-        <label
-          htmlFor={emailInputId}
-          className="flex items-center text-sm font-medium text-gray-700 dark:text-gray-300"
-        >
-          <Mail className="w-4 h-4 mr-2 text-indigo-500" />
-          {t('email')}
-          <span className="text-red-500 ml-1">*</span>
-        </label>
-        <div className="relative">
+        <div className="min-w-0 space-y-2">
+          <label htmlFor={emailInputId} className={labelClassName}>
+            {t('email')}
+          </label>
           <input
             id={emailInputId}
             type="email"
             {...register('email')}
-            className="w-full px-4 py-3 border-2 border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all duration-200 outline-none"
-            placeholder={
-              translations.emailPlaceholder ??
-              translations.placeholderEmail ??
-              t('emailPlaceholder')
-            }
+            className={fieldClassName}
+            autoComplete="email"
+            required
             data-testid="contact-email"
             aria-invalid={Boolean(errors.email)}
-            aria-describedby={joinIds(errors.email && emailErrorId)}
+            aria-describedby={errors.email ? emailErrorId : undefined}
           />
-          <AnimatePresence>
-            {errors.email && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.8 }}
-                id={emailErrorId}
-                className="absolute -bottom-6 left-0 text-red-500 text-xs flex items-center"
-                role="alert"
-                aria-live="assertive"
-              >
-                <AlertCircle className="w-3 h-3 mr-1" />
-                {errors.email.message}
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-      </motion.div>
-
-      {/* Message Field */}
-      <motion.div
-        className="space-y-2"
-        initial={{ opacity: 0, y: 50 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.5, duration: 0.5 }}
-        viewport={{ once: true }}
-      >
-        <label
-          htmlFor={messageInputId}
-          className="flex items-center text-sm font-medium text-gray-700 dark:text-gray-300"
-        >
-          <MessageSquare className="w-4 h-4 mr-2 text-indigo-500" />
-          {t('message')}
-          <span className="text-red-500 ml-1">*</span>
-        </label>
-        <div className="relative">
-          <textarea
-            id={messageInputId}
-            {...register('message')}
-            rows={5}
-            className="w-full px-4 py-3 border-2 border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all duration-200 outline-none resize-none"
-            placeholder={
-              translations.messagePlaceholder ??
-              translations.placeholderMessage ??
-              t('messagePlaceholder')
-            }
-            data-testid="contact-message"
-            aria-invalid={Boolean(errors.message)}
-            aria-describedby={joinIds(messageHelpId, messageErrorId)}
-          />
-
-          {/* Progress bar for message length */}
-          <div className="absolute bottom-2 left-4 right-4" id={messageHelpId}>
-            <div className="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-1">
-              <motion.div
-                className="bg-indigo-500 h-1 rounded-full"
-                initial={{ width: 0 }}
-                animate={{ width: `${Math.min(messageProgress, 100)}%` }}
-                transition={{ duration: 0.3 }}
-              />
-            </div>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 text-right">
-              {t('maxChars')} · {messageLength}/{maxLength}
+          {errors.email?.message && (
+            <p id={emailErrorId} className="text-sm text-rose-300" role="alert">
+              {t(errors.email.message)}
             </p>
-          </div>
-
-          <AnimatePresence>
-            {errors.message && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.8 }}
-                id={messageErrorId}
-                className="absolute -bottom-12 left-0 text-red-500 text-xs flex items-center"
-                role="alert"
-                aria-live="assertive"
-              >
-                <AlertCircle className="w-3 h-3 mr-1" />
-                {errors.message.message}
-              </motion.div>
-            )}
-          </AnimatePresence>
+          )}
         </div>
-      </motion.div>
+      </div>
 
-      <p className="text-xs leading-relaxed text-gray-600 dark:text-gray-300">
-        {t('privacyNotice')}
-      </p>
-
-      <motion.div
-        className="flex justify-center pt-6"
-        initial={{ opacity: 0, scale: 0.8 }}
-        whileInView={{ opacity: 1, scale: 1 }}
-        transition={{ delay: 0.6, duration: 0.5 }}
-        viewport={{ once: true }}
-      >
-        <button
-          type="submit"
-          disabled={status === 'sending' || !isValid}
-          aria-label={buttonLabel}
-          aria-busy={status === 'sending'}
-          className="relative w-full py-4 px-8 bg-linear-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 disabled:from-gray-400 disabled:to-gray-500 text-white font-semibold rounded-xl transition-all duration-300 transform hover:scale-105 disabled:hover:scale-100 disabled:cursor-not-allowed shadow-lg hover:shadow-xl focus:outline-none focus:ring-4 focus:ring-indigo-500/30"
-          data-testid="contact-submit"
+      <div className="space-y-2">
+        <label htmlFor={messageInputId} className={labelClassName}>
+          {t('message')}
+        </label>
+        <textarea
+          id={messageInputId}
+          {...register('message')}
+          rows={5}
+          required
+          className={`${fieldClassName} resize-y`}
+          placeholder={
+            translations.messagePlaceholder ??
+            translations.placeholderMessage ??
+            t('messagePlaceholder')
+          }
+          data-testid="contact-message"
+          aria-invalid={Boolean(errors.message)}
+          aria-describedby={joinIds(messageHelpId, errors.message && messageErrorId)}
+        />
+        <p
+          id={messageHelpId}
+          className="flex flex-wrap justify-between gap-x-3 text-xs text-gray-300"
         >
-          <motion.span
-            key={buttonLabel}
-            aria-hidden="true"
-            className="flex items-center justify-center gap-2 motion-reduce:transform-none! motion-reduce:opacity-100!"
-            initial={{ opacity: 0.5, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.19 }}
-          >
-            {status === 'sending' && <Loader2 className="size-5 motion-safe:animate-spin" />}
-            {status === 'sent' && <CheckCircle className="size-5" />}
-            {buttonLabel}
-          </motion.span>
-        </button>
-      </motion.div>
-
-      {/* Status Messages */}
-      <AnimatePresence>
-        {status === 'sent' && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.8, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.8, y: 20 }}
-            id={statusId}
-            className="flex items-center justify-center text-green-600 bg-green-50 dark:bg-green-900/20 dark:text-green-400 rounded-lg p-4"
-            role="status"
-            aria-live="polite"
-            aria-atomic="true"
-          >
-            <CheckCircle className="w-5 h-5 mr-2" aria-hidden="true" />
-            <span className="font-medium">{t('success')}</span>
-          </motion.div>
+          <span>{t('maxChars')}</span>
+          <span className="tabular-nums">
+            {messageLength}/{MAX_MESSAGE_LENGTH}
+          </span>
+        </p>
+        {errors.message?.message && (
+          <p id={messageErrorId} className="text-sm text-rose-300" role="alert">
+            {t(errors.message.message)}
+          </p>
         )}
+      </div>
 
-        {status === 'error' && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.8, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.8, y: 20 }}
-            id={statusId}
-            className="flex items-center justify-center text-red-600 bg-red-50 dark:bg-red-900/20 dark:text-red-400 rounded-lg p-4"
-            role="alert"
-            aria-live="assertive"
-            aria-atomic="true"
-          >
-            <AlertCircle className="w-5 h-5 mr-2" />
-            <span className="font-medium">{err}</span>
-          </motion.div>
+      <p className="text-xs leading-relaxed text-gray-300">{t('privacyNotice')}</p>
+
+      <Button
+        type="submit"
+        size="lg"
+        disabled={status === 'sending' || !isValid}
+        aria-busy={status === 'sending'}
+        className="min-h-11 w-full rounded-lg bg-cyan-300 text-gray-950 hover:bg-cyan-200 focus-visible:ring-cyan-200 sm:w-auto"
+        data-testid="contact-submit"
+      >
+        {status === 'sending' ? (
+          <Loader2 className="motion-safe:animate-spin" aria-hidden="true" />
+        ) : status === 'sent' ? (
+          <CheckCircle aria-hidden="true" />
+        ) : (
+          <Send aria-hidden="true" />
         )}
-      </AnimatePresence>
-    </motion.form>
+        {buttonLabel}
+      </Button>
+
+      {status === 'sent' && (
+        <p className="flex items-start gap-2 text-sm text-green-300" role="status">
+          <CheckCircle className="size-5 shrink-0" aria-hidden="true" />
+          {t('success')}
+        </p>
+      )}
+
+      {status === 'error' && (
+        <p className="flex items-start gap-2 text-sm text-rose-300" role="alert">
+          <AlertCircle className="size-5 shrink-0" aria-hidden="true" />
+          {err}
+        </p>
+      )}
+    </form>
   );
 }

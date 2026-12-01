@@ -46,8 +46,6 @@
     "name": "Full name",
     "email": "E-mail",
     "message": "Message",
-    "namePlaceholder": "Enter your full name",
-    "emailPlaceholder": "Enter your email address",
     "messagePlaceholder": "Write your message here...",
     "maxChars": "Maximum 2000 characters",
     "send": "Send",

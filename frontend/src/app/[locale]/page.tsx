@@ -306,12 +306,21 @@ export default async function OnePager({ params }: { params: Promise<{ locale: s
           </div>
         </section>
 
-        <section id="contact" className="scroll-mt-14 py-24 bg-transparent text-white">
+        {/* Layout adapted from Kevin Girelli's Contact Form on 21st.dev (MIT). */}
+        <section id="contact" aria-labelledby="contact-title" className="py-16 text-white sm:py-24">
           <div className="mx-auto max-w-6xl px-4">
-            <h2 className="text-center text-4xl md:text-5xl font-extrabold tracking-tight text-white">
-              {t('contact.title')}
-            </h2>
-            <div className="mt-10 flex justify-center">
+            <div className="grid items-start gap-8 border-t border-white/15 pt-10 sm:pt-14 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+              <div>
+                <h2
+                  id="contact-title"
+                  className="text-4xl font-semibold tracking-tight sm:text-5xl"
+                >
+                  {t('contact.title')}
+                </h2>
+                <p className="mt-4 max-w-sm text-base leading-7 text-gray-300 sm:text-lg">
+                  {t('contact.description')}
+                </p>
+              </div>
               <ContactForm locale={locale} translations={contactTranslations} />
             </div>
           </div>
