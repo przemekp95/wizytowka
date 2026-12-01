@@ -13,8 +13,6 @@ const contactTranslations = {
   error: 'Wypełnij wszystkie pola.',
   sendError: 'Błąd wysyłania',
   unknownError: 'Nieznany błąd',
-  placeholderName: 'Wpisz swoje pełne imię i nazwisko',
-  placeholderEmail: 'Wprowadź swój adres e-mail',
   placeholderMessage: 'Napisz swoją wiadomość tutaj...',
 };
 
@@ -145,6 +143,16 @@ describe('ContactSection', () => {
       })
     );
     expect(fetchSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('announces field validation in English', async () => {
+    render(<ContactSection locale="en" translations={{}} />);
+
+    const email = screen.getByRole('textbox', { name: /E-mail/i });
+    await userEvent.type(email, 'invalid');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Enter a valid email address.');
+    expect(email).toHaveAccessibleDescription('Enter a valid email address.');
   });
 
   it('disables submit for messages above 2000 characters', async () => {
