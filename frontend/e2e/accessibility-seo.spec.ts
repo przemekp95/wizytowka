@@ -121,7 +121,15 @@ test('low mobile navigation scrolls, preserves language routing, and closes with
   await page.mouse.wheel(0, 900);
   await expect.poll(() => panel.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-  await expect(panel.getByRole('link', { name: 'Napisz do mnie' })).toBeInViewport();
+  const contactButton = panel.getByRole('link', { name: 'Napisz do mnie' });
+  await expect(contactButton).toBeInViewport();
+  expect(
+    await contactButton.evaluate((link) => {
+      const { right, top, height } = link.getBoundingClientRect();
+      // The floating chat button shares these coordinates on a short screen.
+      return link.contains(document.elementFromPoint(right - 35, top + height / 2));
+    })
+  ).toBe(true);
 
   await panel.getByRole('link', { name: 'Portfolio' }).focus();
   await page.keyboard.press('Escape');

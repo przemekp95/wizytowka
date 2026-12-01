@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowRight, Menu, X } from 'lucide-react';
 import { buildLocaleRootHref, buildLocalizedHashHref } from '@/lib/routing';
+import { cn } from '@/lib/utils';
 import LanguageSwitcher from './LanguageSwitcher';
 
 type HeaderProps = {
@@ -54,7 +55,10 @@ export default function Header({ translations }: HeaderProps) {
   return (
     <header
       ref={headerRef}
-      className="site-header sticky top-0 z-40 bg-slate-950 text-slate-100 shadow-[inset_0_-1px_0_0_rgb(255_255_255_/_0.12)]"
+      className={cn(
+        'site-header sticky top-0 bg-slate-950 text-slate-100 shadow-[inset_0_-1px_0_0_rgb(255_255_255_/_0.12)]',
+        isMobileMenuOpen ? 'z-[60]' : 'z-40'
+      )}
     >
       <nav
         aria-label={t('navigationLabel')}
