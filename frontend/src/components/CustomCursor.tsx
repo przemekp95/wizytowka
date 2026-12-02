@@ -203,7 +203,7 @@ export function CustomCursor() {
       {/* Trail dots */}
       <div
         ref={trailsRef}
-        className="fixed inset-0 pointer-events-none z-50"
+        className="fixed inset-0 pointer-events-none z-[70]"
         style={{ mixBlendMode: theme === 'dark' ? 'difference' : 'normal' }}
       >
         {trails.map((trail, index) => {
@@ -235,7 +235,7 @@ export function CustomCursor() {
       {/* Main cursor */}
       <motion.div
         ref={cursorRef}
-        className={`fixed w-6 h-6 pointer-events-none z-50 ${
+        className={`fixed w-6 h-6 pointer-events-none z-[70] ${
           theme === 'dark' ? 'border-2 border-white' : 'border-2 border-gray-800 bg-white'
         }`}
         style={{
