@@ -109,7 +109,6 @@ test('localized metadata and accessible chat controls', async ({ page }) => {
     'href',
     'https://pietrzakprzemyslaw.pl/en'
   );
-  await expect(page.locator('body')).not.toHaveClass(/custom-cursor-active/);
 
   const openChat = page.getByRole('button', { name: /open chat with ai assistant/i });
   await openChat.click();
@@ -166,44 +165,26 @@ test('low mobile navigation scrolls, preserves language routing, and closes with
   await expect(page).toHaveURL(/\/en#about$/);
 });
 
-test('the custom mouse cursor stays above the open navigation', async ({ page }) => {
+test('the native cursor stays visible in navigation and chat', async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 900 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto(`${appBaseUrl}/pl#portfolio`);
 
-  const toggle = page.getByRole('banner').locator('button[aria-controls="mobile-navigation"]');
-  await toggle.click();
-  const skillsLink = page
-    .locator('#mobile-navigation')
-    .getByRole('link', { name: 'Umiejętności i technologie' });
-  await skillsLink.hover();
+  for (const locale of ['pl', 'en']) {
+    await page.goto(`${appBaseUrl}/${locale}#portfolio`);
 
-  const cursor = page.locator('body > .fixed.pointer-events-none.w-6.h-6');
-  await expect(cursor).toHaveCSS('pointer-events', 'none');
-  await expect
-    .poll(() =>
-      cursor.evaluate((element) => {
-        const { x, y, width, height } = element.getBoundingClientRect();
-        const centerX = x + width / 2;
-        const centerY = y + height / 2;
-        const underlyingLink = document.elementFromPoint(centerX, centerY)?.closest('a');
-        if (underlyingLink?.getAttribute('href') !== '/pl#skills') return 'outside skills link';
+    const toggle = page.getByRole('banner').locator('button[aria-controls="mobile-navigation"]');
+    await toggle.click();
+    const skillsLink = page.locator(`#mobile-navigation a[href="/${locale}#skills"]`);
+    await skillsLink.hover();
+    await expect(skillsLink).not.toHaveCSS('cursor', 'none');
+    await skillsLink.click();
+    await expect(page).toHaveURL(/#skills$/);
 
-        // Include the overlay in hit testing to check its paint order at the pointer.
-        element.style.pointerEvents = 'auto';
-        try {
-          return element.contains(document.elementFromPoint(centerX, centerY))
-            ? 'cursor'
-            : 'navigation';
-        } finally {
-          element.style.removeProperty('pointer-events');
-        }
-      })
-    )
-    .toBe('cursor');
-
-  await skillsLink.click();
-  await expect(page).toHaveURL(/#skills$/);
+    await page.getByRole('button', { name: /otwórz czat|open chat/i }).click();
+    const chatInput = page.getByRole('dialog').getByRole('textbox');
+    await chatInput.hover();
+    await expect(chatInput).toHaveCSS('cursor', 'text');
+  }
 });
 
 test('header switches at 1024px and keeps desktop labels on one row', async ({ page }) => {
