@@ -22,7 +22,7 @@ export function AboutHeading({ children }: { children: ReactNode }) {
   return (
     <motion.div initial="rest" whileInView="visible" viewport={{ once: true }} className="mb-4">
       <motion.h2
-        className="text-4xl font-extrabold tracking-tight text-white md:text-5xl motion-reduce:transform-none!"
+        className="text-4xl font-semibold tracking-tight text-white sm:text-5xl motion-reduce:transform-none!"
         variants={{ rest: { y: 8 }, visible: { y: 0 } }}
         transition={{ duration: 0.35, ease: 'easeOut' }}
       >
