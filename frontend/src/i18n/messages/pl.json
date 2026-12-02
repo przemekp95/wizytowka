@@ -5,7 +5,10 @@
     "about": "O mnie",
     "skills": "Umiejętności i technologie",
     "contact": "Kontakt",
-    "contactMe": "Napisz do mnie"
+    "contactMe": "Napisz do mnie",
+    "toggleMenu": "Przełącz menu",
+    "navigationLabel": "Nawigacja główna",
+    "languageLabel": "Język"
   },
   "hero": {
     "title": "Full-stack TypeScript Developer",

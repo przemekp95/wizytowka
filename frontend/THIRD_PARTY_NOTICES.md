@@ -2,9 +2,13 @@
 
 The portfolio contact section adapts the layout of [Contact Form by Kevin Girelli](https://21st.dev/@kevingirelli/components/contact-form). [Upstream source](https://github.com/KevinGirelli/corsair-ui/blob/1e63f3606739434072d528b12d3e3bc1d80f5b58/registry/default/components/blocks/contact-form.tsx).
 
+The portfolio header adapts [NavBar by Mohit Sapat](https://21st.dev/@mohitsapat/components/navbar). [Upstream source](https://github.com/babelize/babelize-elements/blob/11a64850d75074927399786738e839de6e87f53a/src/registry/components/navbar.tsx).
+
 MIT License
 
 Copyright (c) 2026 Kevin Girelli
+
+Copyright (c) 2026 Babelize
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
