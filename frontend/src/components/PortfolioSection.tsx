@@ -85,7 +85,7 @@ export default function PortfolioSection({
 
   return (
     <section className="bg-slate-950 py-24 text-white md:py-32" aria-labelledby="portfolio-heading">
-      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+      <div className="mx-auto max-w-6xl px-4 sm:px-8">
         <motion.div
           className="grid gap-6 border-b border-white/15 pb-14 lg:grid-cols-[0.65fr_1.35fr] lg:gap-16"
           initial={{ opacity: 0, y: 24 }}
