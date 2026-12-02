@@ -83,7 +83,7 @@ const emailErrorId = 'contact-email-error';
 const messageErrorId = 'contact-message-error';
 const messageHelpId = 'contact-message-help';
 const fieldClassName =
-  'block w-full rounded-lg border border-gray-500 bg-gray-950/60 px-3.5 py-3 text-base text-white placeholder:text-gray-400 focus:border-cyan-300 focus:outline-none focus:ring-2 focus:ring-cyan-300/30 aria-invalid:border-rose-400';
+  'block w-full rounded-lg border border-slate-500 bg-slate-950/60 px-3.5 py-3 text-base text-white placeholder:text-gray-400 focus:border-cyan-300 focus:outline-none focus:ring-2 focus:ring-cyan-300/30 aria-invalid:border-rose-400';
 const labelClassName = 'block text-sm font-medium text-gray-100';
 
 function joinIds(...ids: Array<string | undefined | false>): string | undefined {
@@ -171,7 +171,7 @@ export default function ContactSection({ locale, translations }: ContactSectionP
       onChange={() => {
         if (status === 'sent') setStatus('idle');
       }}
-      className="min-w-0 space-y-5 rounded-2xl border border-white/15 bg-gray-900 p-5 shadow-lg shadow-black/20 sm:p-8"
+      className="min-w-0 space-y-5 rounded-2xl border border-white/15 bg-slate-900 p-5 shadow-lg shadow-black/20 sm:p-8"
     >
       <input
         type="hidden"

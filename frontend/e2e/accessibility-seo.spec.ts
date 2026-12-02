@@ -32,6 +32,31 @@ test('localized pages provide one contact heading for the named form', async ({ 
   }
 });
 
+test('portfolio sections share a dark canvas and aligned content gutters', async ({ page }) => {
+  for (const [locale, width] of [
+    ['pl', 390],
+    ['en', 1440],
+  ] as const) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(`${appBaseUrl}/${locale}#skills`);
+
+    const portfolio = page.locator('#portfolio section');
+    const background = await portfolio.evaluate(
+      (element) => getComputedStyle(element).backgroundColor
+    );
+    expect(background).not.toBe('rgba(0, 0, 0, 0)');
+    await expect(page.getByRole('main')).toHaveCSS('background-color', background);
+    await expect(page.getByRole('contentinfo')).toHaveCSS('background-color', background);
+
+    const gutter = await portfolio
+      .locator(':scope > div')
+      .evaluate((element) => getComputedStyle(element).paddingInlineStart);
+    for (const id of ['about', 'skills', 'contact']) {
+      await expect(page.locator(`#${id} > div`)).toHaveCSS('padding-inline-start', gutter);
+    }
+  }
+});
+
 test('CASN case study has localized URLs, proof links and sitemap entries', async ({
   request,
   page,

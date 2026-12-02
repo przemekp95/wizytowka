@@ -7,7 +7,6 @@ import { resolveSiteUrl } from '@/lib/site-url';
 import Header from '@/app/_components/Header';
 import ContactForm from '@/app/_components/ContactForm';
 import { ChatBot } from '@/components/Chat/ChatBot';
-import { ThreeBackground } from '@/components/ThreeBackground';
 import dynamicImport from 'next/dynamic';
 
 // Import PortfolioSection as client component
@@ -235,10 +234,9 @@ export default async function OnePager({ params }: { params: Promise<{ locale: s
           __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c'),
         }}
       />
-      <ThreeBackground />
       <Header translations={navTranslations} />
 
-      <main className="bg-transparent">
+      <main className="bg-slate-950">
         <PortfolioHero
           title={t('hero.title')}
           description={t('hero.description')}
@@ -247,7 +245,7 @@ export default async function OnePager({ params }: { params: Promise<{ locale: s
           scrollLabel={locale === 'pl' ? 'Przewiń do realizacji' : 'Scroll to projects'}
         />
 
-        <div id="portfolio" className="scroll-mt-14 bg-gray-800/30">
+        <div id="portfolio" className="scroll-mt-14">
           <PortfolioSection
             items={portfolioState.items}
             locale={locale}
@@ -256,8 +254,8 @@ export default async function OnePager({ params }: { params: Promise<{ locale: s
           />
         </div>
 
-        <section id="about" className="scroll-mt-14 bg-gray-800/60">
-          <div className="mx-auto max-w-6xl px-5 py-16 sm:py-24 lg:px-8">
+        <section id="about" className="scroll-mt-14 border-y border-white/10 bg-slate-900/60">
+          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-8 sm:py-24">
             <div className="max-w-3xl">
               <AboutHeading>{t('about.title')}</AboutHeading>
               <p className="mt-3 text-gray-300 leading-relaxed text-justify">
@@ -268,8 +266,8 @@ export default async function OnePager({ params }: { params: Promise<{ locale: s
         </section>
 
         {/* Skills section - curated around the public case studies. */}
-        <section id="skills" className="scroll-mt-14 py-20 md:py-28 bg-transparent text-white">
-          <div className="mx-auto max-w-6xl px-4">
+        <section id="skills" className="scroll-mt-14 py-20 text-white md:py-28">
+          <div className="mx-auto max-w-6xl px-4 sm:px-8">
             <div className="grid gap-8 border-b border-white/15 pb-12 lg:grid-cols-[0.65fr_1.35fr] lg:gap-16">
               <p className="font-mono text-xs uppercase tracking-[0.28em] text-cyan-300">
                 stack / focus
@@ -308,7 +306,7 @@ export default async function OnePager({ params }: { params: Promise<{ locale: s
 
         {/* Layout adapted from Kevin Girelli's Contact Form on 21st.dev (MIT). */}
         <section id="contact" aria-labelledby="contact-title" className="py-16 text-white sm:py-24">
-          <div className="mx-auto max-w-6xl px-4">
+          <div className="mx-auto max-w-6xl px-4 sm:px-8">
             <div className="grid items-start gap-8 border-t border-white/15 pt-10 sm:pt-14 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
               <div>
                 <h2
@@ -327,8 +325,8 @@ export default async function OnePager({ params }: { params: Promise<{ locale: s
         </section>
       </main>
 
-      <footer className="bg-gray-900 border-t border-gray-800">
-        <div className="mx-auto max-w-6xl px-4 py-8 text-sm text-gray-300 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <footer className="border-t border-white/10 bg-slate-950">
+        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-8 text-sm text-gray-300 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-gray-100">
             {t('footer.copyright', { year: new Date().getFullYear() })}
           </p>
