@@ -162,36 +162,6 @@ section[id],
     @apply bg-background text-foreground;
   }
 
-  /* DISABLE ALL BROWSER CURSOR STYLES WHEN CUSTOM CURSOR IS ACTIVE */
-  .custom-cursor-active * {
-    cursor: none !important;
-  }
-
-  /* Specific overrides for Tailwind cursor utilities */
-  .custom-cursor-active *[class*='cursor-'] {
-    cursor: none !important;
-  }
-
-  /* Force override on interaction hotspots */
-  .custom-cursor-active a,
-  .custom-cursor-active button,
-  .custom-cursor-active input,
-  .custom-cursor-active textarea,
-  .custom-cursor-active select,
-  .custom-cursor-active label,
-  .custom-cursor-active [role='button'],
-  .custom-cursor-active [tabindex] {
-    cursor: none !important;
-  }
-
-  .custom-cursor-active a:hover,
-  .custom-cursor-active button:hover,
-  .custom-cursor-active input:focus,
-  .custom-cursor-active textarea:focus,
-  .custom-cursor-active select:focus {
-    cursor: none !important;
-  }
-
   /* Keep chat input readable regardless of browser autofill/private-mode styling. */
   [data-chat-input] {
     color: #0f172a !important;

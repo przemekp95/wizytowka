@@ -3,7 +3,6 @@ import { headers } from 'next/headers';
 import { Geist, Geist_Mono } from 'next/font/google';
 import ErrorBoundary from '../components/ErrorBoundary';
 import { AOSInitializer } from '../components/AOSInitializer';
-import { CustomCursor } from '../components/CustomCursor';
 import './globals.css';
 
 const geistSans = Geist({
@@ -111,7 +110,6 @@ export default async function RootLayout({
       >
         <AOSInitializer />
         <ErrorBoundary>{children}</ErrorBoundary>
-        <CustomCursor />
       </body>
     </html>
   );
