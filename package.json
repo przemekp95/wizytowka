@@ -18,6 +18,8 @@
     "test:e2e": "corepack pnpm test:e2e:backend && corepack pnpm test:e2e:frontend",
     "test:e2e:backend": "corepack pnpm -F backend test:e2e",
     "test:e2e:frontend": "corepack pnpm -F frontend test:e2e",
+    "check:quick": "./.codex/check quick",
+    "check:changed": "./.codex/check changed",
     "check": "corepack pnpm lint && corepack pnpm typecheck && corepack pnpm build && corepack pnpm test:unit && corepack pnpm test:bdd && corepack pnpm test:e2e && echo '✅ Wszystkie sprawdzenia pomyślne!'",
     "test:all": "corepack pnpm check"
   },

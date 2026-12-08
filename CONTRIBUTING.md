@@ -32,16 +32,23 @@ optional slogans.
 
 ## Required Checks
 
-Run the smallest relevant subset before opening a PR, and run the full repo
-gate before merge when the change crosses multiple surfaces.
+Install dependencies with `corepack pnpm install --frozen-lockfile` and install the
+Playwright browser for frontend E2E with `corepack pnpm -F frontend exec playwright install chromium`.
 
 ```bash
-corepack pnpm lint
-corepack pnpm typecheck
-corepack pnpm test
-corepack pnpm -F backend test:e2e
-corepack pnpm build
+./.codex/check quick
+./.codex/check plan --base origin/dev
+./.codex/check changed --base origin/dev
+./.codex/check full
 ```
+
+`quick` runs the workflow and ADR checks, lint and types. `plan` shows the changed
+files, selected tests, images and local commands. `changed` uses that plan to add
+backend BDD and integration tests or frontend Playwright. Use the `backend` and
+`frontend` presets to explicitly run the corresponding unit and end-to-end
+suites. `full` runs `./.codex/verify`, including builds and both test suites.
+The `check:quick` and `check:changed` pnpm scripts are aliases. The default
+comparison is local `origin/main`. Use `origin/dev` for feature PRs based on `dev`.
 
 ## Pull Requests
 
