@@ -5,7 +5,7 @@
   "author": "",
   "private": true,
   "engines": {
-    "node": "20 || 22 || >=24"
+    "node": "26.x"
   },
   "license": "UNLICENSED",
   "scripts": {
@@ -76,7 +76,7 @@
     "@types/express": "^5.0.0",
     "@types/jest": "^30.0.0",
     "@types/multer": "^2.1.0",
-    "@types/node": "^25.5.0",
+    "@types/node": "^26.6.11",
     "@types/supertest": "^7.2.0",
     "@typescript-eslint/eslint-plugin": "^8.57.1",
     "dotenv": "^17.3.1",

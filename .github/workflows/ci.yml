@@ -28,50 +28,25 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v5
-        with:
-          run_install: false
-      - name: Setup Node
-        uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - name: Set up Node and pnpm dependencies
+        uses: ./.github/actions/setup-pnpm
       - name: Install Chromium
         run: pnpm -F frontend exec playwright install --with-deps chromium
       - name: Run canonical repository verification
         run: ./.codex/verify
 
   backend_test:
-    name: backend-compatibility
+    name: backend-tests
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        node-version: [20, 22, 24]
     steps:
       - name: Checkout
         uses: actions/checkout@v6
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v5
+      - name: Set up Node and pnpm dependencies
+        uses: ./.github/actions/setup-pnpm
         with:
-          run_install: false
-
-      - name: Setup Node
-        uses: actions/setup-node@v6
-        with:
-          node-version: ${{ matrix.node-version }}
-          cache: pnpm
           cache-dependency-path: |
             pnpm-lock.yaml
             backend/package.json
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
 
       - name: Generate Prisma client
         run: pnpm -F backend exec prisma generate --schema prisma/schema.prisma
@@ -119,22 +94,11 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: backend-test-artifacts-node-${{ matrix.node-version }}
+          name: backend-test-artifacts
           if-no-files-found: warn
           path: |
             backend/reports/**
             backend/coverage/**
-
-  backend_required:
-    name: backend-tests
-    needs: backend_test
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      - name: Confirm backend compatibility matrix
-        env:
-          BACKEND_MATRIX_RESULT: ${{ needs.backend_test.result }}
-        run: test "$BACKEND_MATRIX_RESULT" = success
 
   frontend_test:
     name: frontend-tests
@@ -142,23 +106,12 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v5
+      - name: Set up Node and pnpm dependencies
+        uses: ./.github/actions/setup-pnpm
         with:
-          run_install: false
-
-      - name: Setup Node
-        uses: actions/setup-node@v6
-        with:
-          node-version: 20
-          cache: pnpm
           cache-dependency-path: |
             pnpm-lock.yaml
             frontend/package.json
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
 
       - name: Lint frontend
         run: pnpm -F frontend lint
@@ -214,21 +167,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v5
-        with:
-          run_install: false
-
-      - name: Setup Node
-        uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - name: Set up Node and pnpm dependencies
+        uses: ./.github/actions/setup-pnpm
 
       - name: Generate Prisma client
         run: pnpm -F backend exec prisma generate --schema prisma/schema.prisma
@@ -259,21 +199,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v5
-        with:
-          run_install: false
-
-      - name: Setup Node
-        uses: actions/setup-node@v6
-        with:
-          node-version: 20
-          cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - name: Set up Node and pnpm dependencies
+        uses: ./.github/actions/setup-pnpm
 
       - name: Generate Prisma client
         run: pnpm -F backend exec prisma generate --schema prisma/schema.prisma
@@ -288,21 +215,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v5
-        with:
-          run_install: false
-
-      - name: Setup Node
-        uses: actions/setup-node@v6
-        with:
-          node-version: 20
-          cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - name: Set up Node and pnpm dependencies
+        uses: ./.github/actions/setup-pnpm
 
       - name: Log in to GHCR
         uses: docker/login-action@v4

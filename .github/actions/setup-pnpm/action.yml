@@ -1,0 +1,27 @@
+name: Set up Node and pnpm dependencies
+description: Set up pnpm, enable its cache, and install dependencies with the frozen lockfile.
+
+inputs:
+  cache-dependency-path:
+    description: File paths used to compute the pnpm cache key.
+    default: pnpm-lock.yaml
+
+runs:
+  using: composite
+  steps:
+    - name: Setup pnpm
+      uses: pnpm/action-setup@v5
+      with:
+        run_install: false
+    - name: Setup Node
+      uses: actions/setup-node@v6
+      with:
+        node-version-file: .nvmrc
+        cache: pnpm
+        cache-dependency-path: ${{ inputs.cache-dependency-path }}
+    - name: Install Corepack
+      shell: bash
+      run: npm install --global corepack@0.37.0
+    - name: Install dependencies
+      shell: bash
+      run: pnpm install --frozen-lockfile

@@ -2,23 +2,20 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const backendPackage = require('../../package.json') as {
-  engines?: {
-    node?: string;
-  };
-  devDependencies?: Record<string, string>;
+  engines?: { node?: string };
+};
+
+const workspacePackage = require('../../../package.json') as {
+  engines?: { node?: string };
 };
 
 describe('backend tooling compatibility', () => {
-  it('pins a cucumber release that explicitly supports Node 22', () => {
-    const cucumberVersion =
-      backendPackage.devDependencies?.['@cucumber/cucumber'] ?? '';
-    const cucumberMajor = Number.parseInt(
-      cucumberVersion.replace(/^[^\d]*/, '').split('.')[0] ?? '0',
-      10,
-    );
-
-    expect(cucumberMajor).toBeGreaterThanOrEqual(12);
-    expect(backendPackage.engines?.node).toContain('22');
+  it('uses the workspace Node 26 runtime for local development', () => {
+    expect(backendPackage.engines?.node).toBe('26.x');
+    expect(workspacePackage.engines?.node).toBe(backendPackage.engines?.node);
+    expect(
+      readFileSync(resolve(__dirname, '../../../.nvmrc'), 'utf8').trim(),
+    ).toBe('26');
   });
 
   it('does not present the local compose stack as a production deployment', () => {

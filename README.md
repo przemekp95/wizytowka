@@ -69,8 +69,8 @@ This repository contains:
 
 ### Prerequisites
 
-- **Node.js** 20, 22, or 24+
-- **Corepack** (bundled with modern Node.js releases)
+- **Node.js** 26 LTS (see `.nvmrc`)
+- **Corepack** 0.37.0 (installed separately)
 - **Docker** and Docker Compose
 - **Git**
 
@@ -85,8 +85,10 @@ This repository contains:
 
 2. **Install dependencies**
 
+   If you use nvm, run `nvm install` and `nvm use` from the repository root.
+
    ```bash
-   corepack enable
+   npm install --global corepack@0.37.0
    make install
    ```
 
@@ -494,7 +496,7 @@ application services behind TLS and request-size/rate-limit controls.
 1. Fork the repository
 2. Create a feature branch: `git checkout -b feature/amazing-feature`
 3. Make your changes and add tests
-4. Bootstrap locally with `corepack enable` and `make install`
+4. Bootstrap locally using the [installation steps](#installation)
 5. Run workspace checks with `corepack pnpm check`
 6. Commit your changes: `git commit -m 'feat: add amazing feature'`
 7. Push to the branch: `git push origin feature/amazing-feature`
