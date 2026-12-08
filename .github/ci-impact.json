@@ -1,0 +1,9 @@
+{
+  "documentation": ["README.md", "CONTRIBUTING.md", "SECURITY.md", "ARCHITECTURE.md", "docs/adr/"],
+  "rules": [
+    {"paths": ["frontend/"], "checks": ["playwright"]},
+    {"paths": ["backend/"], "checks": ["integration", "playwright"]},
+    {"paths": ["backend/prisma/"], "checks": ["integration", "playwright", "backup"]},
+    {"paths": ["monitoring/", "Makefile", "compose.env.example", ".npmrc"], "checks": ["integration", "playwright", "backup"]}
+  ]
+}

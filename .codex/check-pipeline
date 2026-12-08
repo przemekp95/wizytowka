@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+actionlint -shellcheck=
+python3 -B .codex/check-adrs.py

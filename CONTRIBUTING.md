@@ -49,3 +49,9 @@ corepack pnpm build
 - Update docs when setup, architecture, or behavior changed.
 - If you changed user-visible behavior, update or add the matching BDD
   scenario.
+
+## PR impact and timing
+
+The reusable impact plan classifies backend, frontend and Prisma changes. Unmapped paths and changes to shared pipeline files select the full plan. The canonical gate and compatibility jobs remain required. Release PRs from dev to main build the selected candidate images, and the main workflow publishes its existing images. The Actions timing report covers the CI workflow through image publishing. Hosting verification is a separate signal.
+
+Install actionlint locally before running the shared gate. CI reports the full dependency audit separately while the existing advisories are being addressed.
