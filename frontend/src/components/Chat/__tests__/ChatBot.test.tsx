@@ -39,7 +39,7 @@ describe('ChatBot', () => {
       })
     );
 
-    render(<ChatBot locale="en" translations={translations} />);
+    const { rerender } = render(<ChatBot locale="en" translations={translations} />);
 
     await userEvent.click(screen.getByLabelText(/open chat with ai assistant/i));
 
@@ -57,6 +57,11 @@ describe('ChatBot', () => {
     });
 
     expect(await screen.findByText('Cześć')).toBeInTheDocument();
+
+    rerender(<ChatBot locale="pl" translations={{ ...translations, welcomeMessage: 'Witaj!' }} />);
+    expect(screen.getByText('Witaj!')).toBeInTheDocument();
+    expect(screen.getByText('Hello there')).toBeInTheDocument();
+    expect(screen.getByText('Cześć')).toBeInTheDocument();
   });
 
   it('exposes dialog semantics, announces messages and closes with Escape', async () => {
