@@ -20,16 +20,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Validate release flow
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_REF: ${{ github.head_ref }}
         run: |
           set -euo pipefail
-          echo "base_ref=${{ github.base_ref }}"
-          echo "head_ref=${{ github.head_ref }}"
-          if [ "${{ github.base_ref }}" != "main" ]; then
+          echo "base_ref=$BASE_REF"
+          echo "head_ref=$HEAD_REF"
+          if [ "$BASE_REF" != "main" ]; then
             echo "Release flow guard applies only to PRs targeting 'main'."
             exit 0
           fi
 
-          if [ "${{ github.head_ref }}" != "dev" ]; then
+          if [ "$HEAD_REF" != "dev" ]; then
             echo "::error::Only PRs from 'dev' to 'main' are allowed."
             exit 1
           fi
