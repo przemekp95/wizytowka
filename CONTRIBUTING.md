@@ -59,6 +59,6 @@ comparison is local `origin/main`. Use `origin/dev` for feature PRs based on `de
 
 ## PR impact and timing
 
-The reusable impact plan classifies backend, frontend and Prisma changes. Unmapped paths and changes to shared pipeline files select the full plan. The canonical gate and compatibility jobs remain required. Release PRs from dev to main build the selected candidate images, and the main workflow publishes its existing images. The Actions timing report covers the CI workflow through image publishing. Hosting verification is a separate signal.
+The reusable impact plan classifies backend, frontend and Prisma changes. Unmapped paths and changes to shared pipeline files select the full plan. The canonical gate and compatibility jobs remain required. Release PRs from dev to main build the selected candidate images, and the main workflow publishes the frontend and backend images in parallel after the required tests and build. Each image has its own BuildKit cache. The Actions timing report covers the CI workflow through image publishing. Hosting verification is a separate signal.
 
 Install actionlint locally before running the shared gate. CI reports the full dependency audit separately while the existing advisories are being addressed.
