@@ -1,8 +1,42 @@
-# Personal Portfolio Website
+# Personal portfolio · Reliable contact delivery
 
-A full-stack portfolio application built with Next.js 16, React 19, NestJS 11, and TypeScript. The repo includes a public-facing frontend, a NestJS backend, automated tests, Docker assets, and CI suitable for production hardening.
+A bilingual portfolio built with Next.js and NestJS. The contact flow is a
+small example of how I handle external delivery failures in a production web
+application.
 
-## Description
+[Live portfolio](https://pietrzakprzemyslaw.pl/en) ·
+[Architecture](ARCHITECTURE.md) ·
+[Verified main-branch CI run](https://github.com/przemekp95/wizytowka/actions/runs/46849922793)
+
+## My contribution
+
+I built the frontend and backend, implemented contact-message persistence and
+asynchronous delivery, and added automated checks for the HTTP, GraphQL, and
+browser flows.
+
+## Engineering decisions
+
+- **Acknowledge after persistence.** The contact request writes the message
+  and its initial delivery state together in MongoDB. The form can acknowledge
+  receipt before the email provider responds. See the
+  [persistence adapter](backend/src/contact/infrastructure/prisma-contact-message.repository.ts).
+- **Handle delivery retries.** The
+  [notification processor](backend/src/contact/contact-notification.processor.ts)
+  claims pending work with a lease and retries with backoff. The Resend
+  integration uses an idempotency key and verifies signed webhooks to track
+  provider delivery separately from form submission.
+- **Exercise the public behavior.** The
+  [Cucumber scenarios](backend/features/contact-submission.feature) cover
+  successful intake, validation, and persistence failure. The
+  [browser tests](frontend/e2e/contact.spec.ts) exercise the contact UI.
+
+## Verification evidence
+
+The [linked CI run](https://github.com/przemekp95/wizytowka/actions/runs/46849922793)
+passed backend, frontend, and browser tests and built the application images.
+The [public portfolio](https://pietrzakprzemyslaw.pl/en) is available to explore.
+
+## Implementation overview
 
 This repository contains:
 
