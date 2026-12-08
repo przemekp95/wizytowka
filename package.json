@@ -1,6 +1,9 @@
 {
   "name": "wizytowka-monorepo",
   "private": true,
+  "engines": {
+    "node": "26.x"
+  },
   "packageManager": "pnpm@9.12.2",
   "scripts": {
     "preinstall": "node -e \"if(!/pnpm/.test(process.env.npm_execpath||'')){console.error('✖ Użyj pnpm');process.exit(1)}\"",

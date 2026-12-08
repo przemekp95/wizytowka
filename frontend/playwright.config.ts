@@ -12,6 +12,7 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   use: {
     baseURL: frontendUrl,
+    channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL,
     headless: true,
     trace: 'on-first-retry',
   },

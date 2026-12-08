@@ -1,6 +1,9 @@
-FROM node:20-alpine AS build
+FROM node:26-alpine AS base
 WORKDIR /workspace
-RUN corepack enable
+ENV COREPACK_HOME=/usr/local/share/corepack
+RUN npm install --global corepack@0.37.0 && corepack enable
+
+FROM base AS build
 ENV CYPRESS_INSTALL_BINARY=0
 
 COPY .npmrc package.json pnpm-workspace.yaml pnpm-lock.yaml ./
@@ -10,12 +13,10 @@ RUN pnpm --filter ./frontend... install --frozen-lockfile
 COPY frontend ./frontend
 RUN pnpm --filter ./frontend... run build
 
-FROM node:20-alpine AS runtime
-WORKDIR /workspace
+FROM base AS runtime
 ENV NODE_ENV=production
 ENV PORT=3000
 ENV HUSKY_SKIP_INSTALL=1
-RUN corepack enable
 
 COPY .npmrc package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 COPY frontend/package.json ./frontend/package.json

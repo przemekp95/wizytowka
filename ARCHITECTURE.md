@@ -159,7 +159,7 @@ src/
 ```
 Local Machine
 ├── VS Code + Extensions
-├── Node.js 20, 22 or 24+ + pnpm
+├── Node.js 26 LTS + pnpm (via Corepack)
 ├── Docker Desktop
 ├── Git
 ├── MongoDB and optional local tooling containers
