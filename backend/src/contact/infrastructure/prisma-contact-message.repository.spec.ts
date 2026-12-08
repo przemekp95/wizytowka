@@ -11,11 +11,11 @@ describe('PrismaContactMessageRepository', () => {
       findMany: jest.Mock;
       findFirst: jest.Mock;
       updateMany: jest.Mock;
-      update: jest.Mock;
       deleteMany: jest.Mock;
     };
     contactNotificationWebhookEvent: {
       create: jest.Mock;
+      findUnique: jest.Mock;
       deleteMany: jest.Mock;
     };
   };
@@ -29,11 +29,11 @@ describe('PrismaContactMessageRepository', () => {
         findMany: jest.fn(),
         findFirst: jest.fn(),
         updateMany: jest.fn(),
-        update: jest.fn(),
         deleteMany: jest.fn(),
       },
       contactNotificationWebhookEvent: {
         create: jest.fn(),
+        findUnique: jest.fn(),
         deleteMany: jest.fn(),
       },
     };
@@ -55,7 +55,9 @@ describe('PrismaContactMessageRepository', () => {
       webhookEvents: 3,
     });
 
-    expect(prisma.contactNotificationWebhookEvent.deleteMany).toHaveBeenCalledWith({
+    expect(
+      prisma.contactNotificationWebhookEvent.deleteMany,
+    ).toHaveBeenCalledWith({
       where: { receivedAt: { lt: before } },
     });
     expect(prisma.contactMessage.deleteMany).toHaveBeenCalledWith({
@@ -197,8 +199,8 @@ describe('PrismaContactMessageRepository', () => {
       nextCheckAt,
     });
 
-    expect(prisma.contactMessage.update).toHaveBeenCalledWith({
-      where: { id: 'contact-1' },
+    expect(prisma.contactMessage.updateMany).toHaveBeenCalledWith({
+      where: { id: 'contact-1', notificationStatus: 'processing' },
       data: {
         notificationStatus: 'submitted',
         notificationLeaseExpiresAt: null,
@@ -306,8 +308,8 @@ describe('PrismaContactMessageRepository', () => {
       deliveredAt,
     });
 
-    expect(prisma.contactMessage.update).toHaveBeenCalledWith({
-      where: { id: 'contact-1' },
+    expect(prisma.contactMessage.updateMany).toHaveBeenCalledWith({
+      where: { id: 'contact-1', notificationStatus: { not: 'delivered' } },
       data: {
         notificationStatus: 'delivered',
         notificationLeaseExpiresAt: null,
@@ -339,6 +341,7 @@ describe('PrismaContactMessageRepository', () => {
       id: 'contact-1',
       error: 'Temporary SMTP error',
       nextAttemptAt,
+      expectedStatus: 'processing',
     });
     await repository.markNotificationFailed({
       id: 'contact-2',
@@ -346,8 +349,8 @@ describe('PrismaContactMessageRepository', () => {
       messageId: 're_456',
     });
 
-    expect(prisma.contactMessage.update).toHaveBeenNthCalledWith(1, {
-      where: { id: 'contact-1' },
+    expect(prisma.contactMessage.updateMany).toHaveBeenNthCalledWith(1, {
+      where: { id: 'contact-1', notificationStatus: 'processing' },
       data: {
         notificationStatus: 'pending',
         notificationLeaseExpiresAt: null,
@@ -355,8 +358,11 @@ describe('PrismaContactMessageRepository', () => {
         notificationNextAttemptAt: nextAttemptAt,
       },
     });
-    expect(prisma.contactMessage.update).toHaveBeenNthCalledWith(2, {
-      where: { id: 'contact-2' },
+    expect(prisma.contactMessage.updateMany).toHaveBeenNthCalledWith(2, {
+      where: {
+        id: 'contact-2',
+        notificationStatus: { notIn: ['delivered', 'failed'] },
+      },
       data: {
         notificationStatus: 'failed',
         notificationLeaseExpiresAt: null,
@@ -367,19 +373,23 @@ describe('PrismaContactMessageRepository', () => {
     });
   });
 
-  it('reschedules submitted notification reconciliation checks', async () => {
+  it('reschedules reconciliation only while the notification is still submitted', async () => {
     const nextAttemptAt = new Date('2026-03-23T10:15:00.000Z');
 
     await repository.rescheduleSubmittedNotificationCheck({
       id: 'contact-3',
+      messageId: 're_321',
       nextAttemptAt,
       error: 'Confirmation lookup failed: timeout',
     });
 
-    expect(prisma.contactMessage.update).toHaveBeenCalledWith({
-      where: { id: 'contact-3' },
-      data: {
+    expect(prisma.contactMessage.updateMany).toHaveBeenCalledWith({
+      where: {
+        id: 'contact-3',
         notificationStatus: 'submitted',
+        notificationMessageId: 're_321',
+      },
+      data: {
         notificationLeaseExpiresAt: null,
         notificationNextAttemptAt: nextAttemptAt,
         notificationLastError: 'Confirmation lookup failed: timeout',

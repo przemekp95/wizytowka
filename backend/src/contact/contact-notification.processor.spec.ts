@@ -32,7 +32,9 @@ describe('ContactNotificationProcessor', () => {
 
     repositoryMock = {
       save: jest.fn().mockResolvedValue({ id: 'saved-123' }),
-      deleteExpired: jest.fn().mockResolvedValue({ messages: 0, webhookEvents: 0 }),
+      deleteExpired: jest
+        .fn()
+        .mockResolvedValue({ messages: 0, webhookEvents: 0 }),
       claimPendingNotifications: jest.fn().mockResolvedValue([]),
       claimSubmittedNotifications: jest.fn().mockResolvedValue([]),
       markNotificationSubmitted: jest.fn().mockResolvedValue(undefined),
@@ -42,6 +44,7 @@ describe('ContactNotificationProcessor', () => {
         .mockResolvedValue(undefined),
       findNotificationIdByMessageId: jest.fn().mockResolvedValue(null),
       markNotificationFailed: jest.fn().mockResolvedValue(undefined),
+      hasWebhookEvent: jest.fn().mockResolvedValue(false),
       recordWebhookEvent: jest.fn().mockResolvedValue('recorded'),
     };
 
@@ -228,6 +231,7 @@ describe('ContactNotificationProcessor', () => {
       id: 'contact-2',
       error: 'Temporary SMTP error',
       nextAttemptAt: new Date('2026-03-23T10:00:02.000Z'),
+      expectedStatus: 'processing',
     });
   });
 
@@ -261,6 +265,7 @@ describe('ContactNotificationProcessor', () => {
       id: 'contact-3',
       error: 'Permanent SMTP error',
       nextAttemptAt: undefined,
+      expectedStatus: 'processing',
     });
   });
 

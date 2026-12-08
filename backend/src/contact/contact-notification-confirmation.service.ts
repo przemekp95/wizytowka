@@ -66,6 +66,7 @@ export class ContactNotificationConfirmationService {
       id: params.id,
       messageId: decision.messageId,
       deliveredAt: decision.deliveredAt,
+      expectedStatus: 'processing',
     });
 
     return 'delivered';
@@ -95,6 +96,7 @@ export class ContactNotificationConfirmationService {
           id: params.notification.id,
           messageId: decision.messageId,
           deliveredAt: decision.deliveredAt,
+          expectedStatus: 'submitted',
         });
 
         return {
@@ -106,6 +108,7 @@ export class ContactNotificationConfirmationService {
           id: params.notification.id,
           error: decision.reason,
           messageId: decision.messageId,
+          expectedStatus: 'submitted',
         });
 
         return {
@@ -118,6 +121,7 @@ export class ContactNotificationConfirmationService {
           id: params.notification.id,
           error: decision.reason,
           messageId: decision.messageId,
+          expectedStatus: 'submitted',
         });
 
         return {
@@ -128,6 +132,7 @@ export class ContactNotificationConfirmationService {
       default:
         await this.repository.rescheduleSubmittedNotificationCheck({
           id: params.notification.id,
+          messageId: params.notification.messageId,
           nextAttemptAt: decision.nextCheckAt,
           ...(decision.reason ? { error: decision.reason } : {}),
         });
@@ -148,6 +153,12 @@ export class ContactNotificationConfirmationService {
     eventCreatedAt: Date;
     failureReason?: string;
   }): Promise<ContactWebhookApplicationOutcome> {
+    if (await this.repository.hasWebhookEvent(params.webhookId)) {
+      return { outcome: 'duplicate' };
+    }
+
+    const outcome = await this.applyWebhook(params);
+    // Persist the receipt only after the idempotent status transition succeeds.
     const recorded = await this.repository.recordWebhookEvent({
       webhookId: params.webhookId,
       provider: params.provider,
@@ -157,12 +168,16 @@ export class ContactNotificationConfirmationService {
       eventCreatedAt: params.eventCreatedAt,
     });
 
-    if (recorded === 'duplicate') {
-      return {
-        outcome: 'duplicate',
-      };
-    }
+    return recorded === 'duplicate' ? { outcome: 'duplicate' } : outcome;
+  }
 
+  private async applyWebhook(params: {
+    eventType: string;
+    contactMessageId?: string | null;
+    messageId?: string;
+    eventCreatedAt: Date;
+    failureReason?: string;
+  }): Promise<ContactWebhookApplicationOutcome> {
     const targetId = await this.resolveNotificationId({
       contactMessageId: params.contactMessageId,
       messageId: params.messageId,

@@ -155,8 +155,8 @@ export class PrismaContactMessageRepository
     submittedAt: Date;
     nextCheckAt: Date;
   }): Promise<void> {
-    await this.prisma.contactMessage.update({
-      where: { id },
+    await this.prisma.contactMessage.updateMany({
+      where: { id, notificationStatus: 'processing' },
       data: {
         notificationStatus: 'submitted',
         notificationLeaseExpiresAt: null,
@@ -263,13 +263,21 @@ export class PrismaContactMessageRepository
     id,
     messageId,
     deliveredAt,
+    expectedStatus,
   }: {
     id: string;
     messageId: string;
     deliveredAt: Date;
+    expectedStatus?: 'processing' | 'submitted';
   }): Promise<void> {
-    await this.prisma.contactMessage.update({
-      where: { id },
+    await this.prisma.contactMessage.updateMany({
+      where: {
+        id,
+        notificationStatus: expectedStatus ?? { not: 'delivered' },
+        ...(expectedStatus === 'submitted'
+          ? { notificationMessageId: messageId }
+          : {}),
+      },
       data: {
         notificationStatus: 'delivered',
         notificationLeaseExpiresAt: null,
@@ -283,17 +291,22 @@ export class PrismaContactMessageRepository
 
   async rescheduleSubmittedNotificationCheck({
     id,
+    messageId,
     nextAttemptAt,
     error,
   }: {
     id: string;
+    messageId: string;
     nextAttemptAt: Date;
     error?: string;
   }): Promise<void> {
-    await this.prisma.contactMessage.update({
-      where: { id },
-      data: {
+    await this.prisma.contactMessage.updateMany({
+      where: {
+        id,
         notificationStatus: 'submitted',
+        notificationMessageId: messageId,
+      },
+      data: {
         notificationLeaseExpiresAt: null,
         notificationNextAttemptAt: nextAttemptAt,
         notificationLastError: error ?? null,
@@ -317,14 +330,24 @@ export class PrismaContactMessageRepository
     error,
     nextAttemptAt,
     messageId,
+    expectedStatus,
   }: {
     id: string;
     error: string;
     nextAttemptAt?: Date;
     messageId?: string;
+    expectedStatus?: 'processing' | 'submitted';
   }): Promise<void> {
-    await this.prisma.contactMessage.update({
-      where: { id },
+    await this.prisma.contactMessage.updateMany({
+      where: {
+        id,
+        notificationStatus: expectedStatus ?? {
+          notIn: ['delivered', 'failed'],
+        },
+        ...(expectedStatus === 'submitted'
+          ? { notificationMessageId: messageId }
+          : {}),
+      },
       data: {
         notificationStatus: nextAttemptAt ? 'pending' : 'failed',
         notificationLeaseExpiresAt: null,
@@ -333,6 +356,14 @@ export class PrismaContactMessageRepository
         ...(messageId ? { notificationMessageId: messageId } : {}),
       },
     });
+  }
+
+  async hasWebhookEvent(id: string): Promise<boolean> {
+    const event = await this.prisma.contactNotificationWebhookEvent.findUnique({
+      where: { id },
+      select: { id: true },
+    });
+    return event !== null;
   }
 
   async recordWebhookEvent({

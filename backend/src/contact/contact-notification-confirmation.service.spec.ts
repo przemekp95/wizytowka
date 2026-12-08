@@ -15,7 +15,9 @@ describe('ContactNotificationConfirmationService', () => {
   beforeEach(async () => {
     repositoryMock = {
       save: jest.fn().mockResolvedValue({ id: 'saved-123' }),
-      deleteExpired: jest.fn().mockResolvedValue({ messages: 0, webhookEvents: 0 }),
+      deleteExpired: jest
+        .fn()
+        .mockResolvedValue({ messages: 0, webhookEvents: 0 }),
       claimPendingNotifications: jest.fn().mockResolvedValue([]),
       claimSubmittedNotifications: jest.fn().mockResolvedValue([]),
       markNotificationSubmitted: jest.fn().mockResolvedValue(undefined),
@@ -25,6 +27,7 @@ describe('ContactNotificationConfirmationService', () => {
         .mockResolvedValue(undefined),
       findNotificationIdByMessageId: jest.fn().mockResolvedValue(null),
       markNotificationFailed: jest.fn().mockResolvedValue(undefined),
+      hasWebhookEvent: jest.fn().mockResolvedValue(false),
       recordWebhookEvent: jest.fn().mockResolvedValue('recorded'),
     };
 
@@ -103,6 +106,7 @@ describe('ContactNotificationConfirmationService', () => {
       id: 'contact-1',
       messageId: 'smtp_123',
       deliveredAt: new Date('2026-03-23T10:01:00.000Z'),
+      expectedStatus: 'processing',
     });
   });
 
@@ -127,6 +131,7 @@ describe('ContactNotificationConfirmationService', () => {
       id: 'contact-2',
       messageId: 're_456',
       deliveredAt: new Date('2026-03-23T10:00:00.000Z'),
+      expectedStatus: 'submitted',
     });
   });
 
@@ -151,6 +156,7 @@ describe('ContactNotificationConfirmationService', () => {
       repositoryMock.rescheduleSubmittedNotificationCheck,
     ).toHaveBeenCalledWith({
       id: 'contact-3',
+      messageId: 're_789',
       nextAttemptAt: new Date('2026-03-23T10:05:00.000Z'),
     });
   });
@@ -177,6 +183,7 @@ describe('ContactNotificationConfirmationService', () => {
       id: 'contact-4',
       error: 'Provider confirmation timed out',
       messageId: 're_timeout',
+      expectedStatus: 'submitted',
     });
   });
 
@@ -200,6 +207,7 @@ describe('ContactNotificationConfirmationService', () => {
       repositoryMock.rescheduleSubmittedNotificationCheck,
     ).toHaveBeenCalledWith({
       id: 'contact-5',
+      messageId: 're_lookup',
       nextAttemptAt: new Date('2026-03-23T10:05:00.000Z'),
       error: 'Confirmation lookup failed: Lookup timeout',
     });
@@ -227,6 +235,7 @@ describe('ContactNotificationConfirmationService', () => {
       error:
         'Provider confirmation timed out after lookup errors: Lookup timeout',
       messageId: 're_lookup_timeout',
+      expectedStatus: 'submitted',
     });
   });
 
@@ -266,8 +275,32 @@ describe('ContactNotificationConfirmationService', () => {
     });
   });
 
+  it('retries the status change if persistence fails before acknowledging the webhook', async () => {
+    const event = {
+      webhookId: 'msg_retry',
+      provider: 'resend',
+      eventType: 'email.delivered',
+      contactMessageId: 'contact-8',
+      messageId: 're_retry',
+      eventCreatedAt: new Date('2026-03-23T10:06:00.000Z'),
+    };
+    repositoryMock.markNotificationDelivered.mockRejectedValueOnce(
+      new Error('Temporary database failure'),
+    );
+
+    await expect(service.recordWebhookAndApply(event)).rejects.toThrow(
+      'Temporary database failure',
+    );
+    expect(repositoryMock.recordWebhookEvent).not.toHaveBeenCalled();
+    await expect(service.recordWebhookAndApply(event)).resolves.toEqual({
+      outcome: 'delivered',
+    });
+    expect(repositoryMock.markNotificationDelivered).toHaveBeenCalledTimes(2);
+    expect(repositoryMock.recordWebhookEvent).toHaveBeenCalledTimes(1);
+  });
+
   it('ignores duplicate webhook deliveries', async () => {
-    repositoryMock.recordWebhookEvent.mockResolvedValueOnce('duplicate');
+    repositoryMock.hasWebhookEvent.mockResolvedValueOnce(true);
 
     await expect(
       service.recordWebhookAndApply({
