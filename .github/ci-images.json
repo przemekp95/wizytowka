@@ -1,0 +1,6 @@
+{
+  "images": [
+    {"name": "backend", "paths": ["backend/", ".npmrc"], "context": ".", "dockerfile": "backend/Dockerfile", "port": 4000, "health_path": "/health/live"},
+    {"name": "frontend", "paths": ["frontend/", ".npmrc"], "context": ".", "dockerfile": "frontend/Dockerfile", "port": 3000, "health_path": "/"}
+  ]
+}

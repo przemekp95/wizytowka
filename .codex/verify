@@ -2,5 +2,6 @@
 set -eu
 
 cd "$(git rev-parse --show-toplevel)"
+./.codex/check-pipeline
 export SKIP_PRISMA="${SKIP_PRISMA:-true}"
 exec corepack pnpm check

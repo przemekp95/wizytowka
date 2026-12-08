@@ -1,0 +1,27 @@
+name: Set up Node and pnpm dependencies
+description: Use the repository Node and pnpm versions and install from the frozen lockfile.
+inputs:
+  node-version:
+    description: Node version for this job.
+    required: true
+  cache-dependency-path:
+    description: Files used in the pnpm cache key.
+    default: pnpm-lock.yaml
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5
+      with:
+        run_install: false
+    - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+      with:
+        node-version: ${{ inputs.node-version }}
+        cache: pnpm
+        cache-dependency-path: ${{ inputs.cache-dependency-path }}
+    - shell: bash
+      run: |
+        if ! command -v corepack >/dev/null; then
+          npm install --global corepack@0.37.0
+        fi
+    - shell: bash
+      run: pnpm install --frozen-lockfile
