@@ -1,0 +1,26 @@
+{
+  "quick": [
+    ["./.codex/check-pipeline"],
+    ["corepack", "pnpm", "run", "lint"],
+    ["corepack", "pnpm", "run", "typecheck"]
+  ],
+  "checks": {
+    "playwright": [["corepack", "pnpm", "run", "test:e2e:frontend"]],
+    "integration": [
+      ["corepack", "pnpm", "run", "test:bdd"],
+      ["corepack", "pnpm", "run", "test:e2e:backend"]
+    ]
+  },
+  "full_covers": ["playwright", "integration"],
+  "presets": {
+    "backend": [
+      ["corepack", "pnpm", "-F", "backend", "test"],
+      ["corepack", "pnpm", "run", "test:bdd"],
+      ["corepack", "pnpm", "run", "test:e2e:backend"]
+    ],
+    "frontend": [
+      ["corepack", "pnpm", "-F", "frontend", "test"],
+      ["corepack", "pnpm", "run", "test:e2e:frontend"]
+    ]
+  }
+}
