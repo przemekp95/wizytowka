@@ -113,6 +113,7 @@ export class ContactNotificationProcessor {
         id: notification.id,
         error: deliveryError.message,
         nextAttemptAt,
+        expectedStatus: 'processing',
       });
 
       if (nextAttemptAt) {

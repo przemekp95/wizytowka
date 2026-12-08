@@ -44,9 +44,11 @@ export interface ContactMessageRepositoryPort {
     id: string;
     messageId: string;
     deliveredAt: Date;
+    expectedStatus?: 'processing' | 'submitted';
   }): Promise<void>;
   rescheduleSubmittedNotificationCheck(params: {
     id: string;
+    messageId: string;
     nextAttemptAt: Date;
     error?: string;
   }): Promise<void>;
@@ -56,7 +58,9 @@ export interface ContactMessageRepositoryPort {
     error: string;
     nextAttemptAt?: Date;
     messageId?: string;
+    expectedStatus?: 'processing' | 'submitted';
   }): Promise<void>;
+  hasWebhookEvent(webhookId: string): Promise<boolean>;
   recordWebhookEvent(params: {
     webhookId: string;
     provider: string;

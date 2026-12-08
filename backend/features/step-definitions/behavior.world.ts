@@ -62,6 +62,7 @@ export class BehaviorWorld {
     rescheduleSubmittedNotificationCheck: async () => undefined,
     findNotificationIdByMessageId: async () => null,
     markNotificationFailed: async () => undefined,
+    hasWebhookEvent: async () => false,
     recordWebhookEvent: async () => 'recorded' as const,
   };
 
