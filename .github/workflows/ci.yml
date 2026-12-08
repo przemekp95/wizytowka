@@ -25,13 +25,15 @@ env:
 jobs:
   verify:
     runs-on: ubuntu-24.04
+    env:
+      PLAYWRIGHT_CHROMIUM_CHANNEL: chrome
     steps:
       - name: Checkout
         uses: actions/checkout@v6
       - name: Set up Node and pnpm dependencies
         uses: ./.github/actions/setup-pnpm
-      - name: Install Chromium
-        run: pnpm -F frontend exec playwright install --with-deps chromium
+      - name: Check preinstalled Chrome
+        run: google-chrome --version
       - name: Run canonical repository verification
         run: ./.codex/verify
 
@@ -164,6 +166,8 @@ jobs:
     name: backend-and-browser-e2e
     needs: [backend_test, frontend_test]
     runs-on: ubuntu-24.04
+    env:
+      PLAYWRIGHT_CHROMIUM_CHANNEL: chrome
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -176,8 +180,8 @@ jobs:
       - name: Run backend E2E tests
         run: pnpm test:e2e:backend
 
-      - name: Install Chromium
-        run: pnpm -F frontend exec playwright install --with-deps chromium
+      - name: Check preinstalled Chrome
+        run: google-chrome --version
 
       - name: Run browser E2E tests
         run: pnpm test:e2e:frontend
