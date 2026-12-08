@@ -31,6 +31,7 @@ describe('ContactService', () => {
         .mockResolvedValue(undefined),
       findNotificationIdByMessageId: jest.fn().mockResolvedValue(null),
       markNotificationFailed: jest.fn().mockResolvedValue(undefined),
+      hasWebhookEvent: jest.fn().mockResolvedValue(false),
       recordWebhookEvent: jest.fn().mockResolvedValue('recorded'),
     };
 
