@@ -7,6 +7,7 @@ const repoRoot = path.resolve(frontendDir, '..');
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  agentRules: false,
   outputFileTracingRoot: repoRoot,
   turbopack: {
     root: repoRoot,

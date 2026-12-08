@@ -42,7 +42,7 @@ export function ChatBot({ locale, translations }: ChatBotProps) {
 
   useEffect(() => {
     scrollToBottom();
-  }, [messages]);
+  }, [messages, translations.welcomeMessage]);
 
   useEffect(() => {
     if (isOpen) {
@@ -65,14 +65,6 @@ export function ChatBot({ locale, translations }: ChatBotProps) {
     document.addEventListener('keydown', closeOnEscape);
     return () => document.removeEventListener('keydown', closeOnEscape);
   }, [isOpen]);
-
-  useEffect(() => {
-    setMessages((prev) =>
-      prev.map((msg) =>
-        msg.id === '1' ? { ...msg, content: translations.welcomeMessage || msg.content } : msg
-      )
-    );
-  }, [translations.welcomeMessage]);
 
   const t = (key: string) => translations[key] || key;
 
@@ -222,7 +214,11 @@ export function ChatBot({ locale, translations }: ChatBotProps) {
                 message.isUser ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-800'
               }`}
             >
-              <p className="text-sm leading-relaxed">{message.content}</p>
+              <p className="text-sm leading-relaxed">
+                {message.id === '1'
+                  ? translations.welcomeMessage || message.content
+                  : message.content}
+              </p>
               <span
                 className={`text-xs mt-1 block ${
                   message.isUser ? 'text-indigo-200' : 'text-slate-500'
