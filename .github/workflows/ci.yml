@@ -30,21 +30,33 @@ jobs:
       - uses: ./.github/actions/setup-pnpm
         with:
           node-version: 24
-      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
-        with:
-          go-version: '1.25.x'
-          cache: false
       - name: Install actionlint
         run: |
-          go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.11
-          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
-      - name: Report dependency audit
-        continue-on-error: true
-        run: corepack pnpm audit --audit-level=low
+          set -euo pipefail
+          archive="$RUNNER_TEMP/actionlint.tar.gz"
+          curl -fsSL --retry 2 --max-time 25 -o "$archive" \
+            https://github.com/rhysd/actionlint/releases/download/v1.7.11/actionlint_1.7.11_linux_amd64.tar.gz
+          echo "900919a84f2229bac68ca9cd4103ea297abc35e9689ebb842c6e34a3d1b01b0a  $archive" | sha256sum --check
+          tar -xzf "$archive" -C "$RUNNER_TEMP" actionlint
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
       - name: Install Chromium
         run: pnpm -F frontend exec playwright install --with-deps chromium
       - name: Run canonical repository verification
         run: ./.codex/verify
+
+  dependency-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5
+        with:
+          run_install: false
+      - name: Report dependency audit
+        continue-on-error: true
+        run: pnpm audit --audit-level=low
 
   backend_test:
     name: backend-compatibility
@@ -190,7 +202,7 @@ jobs:
 
   e2e:
     name: backend-and-browser-e2e
-    needs: [backend_test, frontend_test, impact]
+    needs: impact
     if: github.event_name != 'pull_request' || github.base_ref == 'main' || needs.impact.outputs.integration == 'true' || needs.impact.outputs.playwright == 'true'
     runs-on: ubuntu-24.04
     steps:
@@ -285,7 +297,7 @@ jobs:
       image: frontend
 
   publish-images:
-    needs: [verify, backend_test, frontend_test, app_build, e2e, prepare-backend, prepare-frontend]
+    needs: [verify, dependency-audit, backend_test, frontend_test, app_build, e2e, prepare-backend, prepare-frontend]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
