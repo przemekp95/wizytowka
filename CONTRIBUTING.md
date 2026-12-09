@@ -59,9 +59,13 @@ comparison is local `origin/main`. Use `origin/dev` for feature PRs based on `de
 
 ## PR impact and timing
 
-The reusable impact plan classifies backend, frontend and Prisma changes. Unmapped paths and changes to shared pipeline files select the full plan. The canonical gate and compatibility jobs remain required. Release PRs from dev to main build the selected candidate images, and the main workflow publishes the frontend and backend images in parallel after the required tests and build. Each image has its own BuildKit cache. The Actions timing report measures from opening the release PR to green CI on
-`main` (including both GHCR images) and to the production smoke. The delivery
-goal is under ten minutes through the later of those two milestones.
+The reusable impact plan classifies backend, frontend and Prisma changes. Unmapped paths and changes to shared pipeline files select the full plan. The canonical gate and compatibility jobs remain required. Release PRs from dev to main build the selected candidate images, and the main workflow publishes the frontend and backend images in parallel after the required tests and build. Each image has its own BuildKit cache. On `main`, CI stages both GHCR images by digest in parallel with verification.
+The publish job promotes those same digests to `latest` after verification.
+
+The Actions timing report starts at the opening of the earliest PR merged into
+`dev` that is included in the release. It also shows timing from the release PR
+opening. The goal is under ten minutes through the later of green CI on
+`main` (including GHCR promotion) and the production smoke.
 
 The smoke checks the canonical Vercel homepage and `/api/release` on the same
 host. That route reads `VERCEL_GIT_COMMIT_SHA` and probes the configured Render
