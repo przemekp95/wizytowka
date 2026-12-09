@@ -48,7 +48,9 @@ describe('Health (e2e)', () => {
   });
 
   it('GET /api/health -> 200', async () => {
-    const response = await request(app.getHttpServer()).get('/api/health').expect(200);
+    const response = await request(app.getHttpServer())
+      .get('/api/health')
+      .expect(200);
 
     expect(response.body).not.toHaveProperty('memory');
     expect(response.body).not.toHaveProperty('uptime');
@@ -56,7 +58,9 @@ describe('Health (e2e)', () => {
   });
 
   it('GET /api/health/ready -> 503 when dependencies are unavailable', async () => {
-    const res = await request(app.getHttpServer()).get('/api/health/ready').expect(503);
+    const res = await request(app.getHttpServer())
+      .get('/api/health/ready')
+      .expect(503);
 
     expect(res.body).toEqual(
       expect.objectContaining({
@@ -90,7 +94,9 @@ describe('Health (e2e)', () => {
   });
 
   it('GET /api/health/ready -> 200 when dependencies are healthy', async () => {
-    const res = await request(healthyApp.getHttpServer()).get('/api/health/ready').expect(200);
+    const res = await request(healthyApp.getHttpServer())
+      .get('/api/health/ready')
+      .expect(200);
 
     expect(res.body).toEqual({
       ok: true,
