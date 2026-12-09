@@ -59,6 +59,18 @@ comparison is local `origin/main`. Use `origin/dev` for feature PRs based on `de
 
 ## PR impact and timing
 
-The reusable impact plan classifies backend, frontend and Prisma changes. Unmapped paths and changes to shared pipeline files select the full plan. The canonical gate and compatibility jobs remain required. Release PRs from dev to main build the selected candidate images, and the main workflow publishes the frontend and backend images in parallel after the required tests and build. Each image has its own BuildKit cache. The Actions timing report covers the CI workflow through image publishing. Hosting verification is a separate signal.
+The reusable impact plan classifies backend, frontend and Prisma changes. Unmapped paths and changes to shared pipeline files select the full plan. The canonical gate and compatibility jobs remain required. Release PRs from dev to main build the selected candidate images, and the main workflow publishes the frontend and backend images in parallel after the required tests and build. Each image has its own BuildKit cache. The Actions timing report measures from opening the release PR to green CI on
+`main` (including both GHCR images) and to the production smoke. The delivery
+goal is under ten minutes through the later of those two milestones.
+
+The smoke checks the canonical Vercel homepage and `/api/release` on the same
+host. That route reads `VERCEL_GIT_COMMIT_SHA` and probes the configured Render
+backend's readiness endpoint for `RENDER_GIT_COMMIT`. Both versions must match
+the merged commit. Vercel system environment variables must be exposed.
+
+GitHub auto-merge is opt-in. The currently required GitHub checks cover only
+part of the validation. Keep the release PR open until `verify`, browser E2E,
+and applicable candidate images also pass. Merge the reviewed head immediately
+after the checks pass.
 
 Install actionlint locally before running the shared gate. CI reports the full dependency audit separately while the existing advisories are being addressed.

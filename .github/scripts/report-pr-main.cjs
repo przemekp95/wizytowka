@@ -21,46 +21,42 @@ module.exports = async function reportPrMain({ github, context, core }) {
   }
 
   const [pull] = matches;
-  if (run.conclusion !== 'success') {
-    const message = `PR #${pull.number} has not reached green (${run.conclusion}).`;
-    core.warning(message);
-    await core.summary.addRaw(message).write();
-    return;
-  }
-
   const jobs = await github.paginate('GET /repos/{owner}/{repo}/actions/runs/{run_id}/attempts/{attempt_number}/jobs', {
     owner, repo, run_id: run.id, attempt_number: run.run_attempt,
   });
-  const completed = jobs
-    .filter(job => job.conclusion !== 'skipped' && job.completed_at)
-    .map(job => Date.parse(job.completed_at));
-  const finishedAt = Math.max(...completed);
+  const smoke = jobs.find(job => job.name === 'production-smoke');
+  const ciJobs = jobs.filter(job => job !== smoke && job.conclusion !== 'skipped');
   const startedAt = Date.parse(pull.created_at);
   const mergedAt = Date.parse(pull.merged_at);
-  if (!(startedAt <= mergedAt && mergedAt <= finishedAt) || !Number.isFinite(finishedAt)) {
+  if (!(startedAt <= mergedAt)) {
     const message = `PR #${pull.number} has incomplete or inconsistent timing data.`;
     core.warning(message);
     await core.summary.addRaw(message).write();
     return;
   }
 
-  const untilMerge = (mergedAt - startedAt) / 1000;
-  const afterMerge = (finishedAt - mergedAt) / 1000;
-  const total = untilMerge + afterMerge;
-  const result = total <= targetSeconds ? 'Within goal' : 'Over goal';
-  if (total > targetSeconds) {
-    core.warning(`PR #${pull.number} took ${duration(total)} to reach green, above the 10-minute goal.`);
+  const ciFinishedAt = Math.max(...ciJobs.map(job => Date.parse(job.completed_at)));
+  const ciIsGreen = ciFinishedAt >= mergedAt && ciJobs.every(job => job.conclusion === 'success');
+  const verifiedAt = Date.parse(smoke?.steps.find(step =>
+    step.name === 'Verify the deployed commit on Vercel and Render' && step.conclusion === 'success'
+  )?.completed_at);
+  const smokePassed = smoke?.conclusion === 'success' && verifiedAt >= mergedAt;
+  const total = ciIsGreen && smokePassed ? (Math.max(ciFinishedAt, verifiedAt) - startedAt) / 1000 : null;
+  const result = total === null ? 'Incomplete' : total < targetSeconds ? 'Within goal' : 'Over goal';
+  if (result !== 'Within goal') {
+    core.warning(`PR #${pull.number}: ${result.toLowerCase()} for the 10-minute delivery goal.`);
   }
 
   await core.summary.addRaw([
-    `## PR #${pull.number} to green on \`${run.head_branch}\``,
+    `## PR #${pull.number} delivery on \`${run.head_branch}\``,
     '',
-    '| Phase | Duration |',
+    '| From PR opening to | Duration |',
     '| --- | ---: |',
-    `| PR opened → merge | ${duration(untilMerge)} |`,
-    `| Merge → green | ${duration(afterMerge)} |`,
-    `| Total | ${duration(total)} |`,
+    `| Merge | ${duration((mergedAt - startedAt) / 1000)} |`,
+    `| Green main (CI and GHCR) | ${ciIsGreen ? duration((ciFinishedAt - startedAt) / 1000) : 'Unconfirmed'} |`,
+    `| Vercel and Render smoke | ${smokePassed ? duration((verifiedAt - startedAt) / 1000) : 'Unconfirmed'} |`,
+    `| Both green main and production smoke | ${total === null ? 'Unconfirmed' : duration(total)} |`,
     '',
-    `**${result}** · Goal: 10m 00s · CI attempt: ${run.run_attempt}`,
+    `**${result}** · Goal: under 10m 00s · CI attempt: ${run.run_attempt}`,
   ].join('\n')).write();
 };

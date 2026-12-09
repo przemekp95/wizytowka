@@ -242,6 +242,32 @@ jobs:
       - name: Build apps
         run: pnpm -r build
 
+  production-smoke:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions: {}
+    steps:
+      - name: Verify the deployed commit on Vercel and Render
+        env:
+          PRODUCTION_URL: https://pietrzakprzemyslaw.pl
+          RELEASE_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          deadline=$((SECONDS + 540))
+          while (( SECONDS < deadline )); do
+            response="$(curl -sS --max-time 8 "$PRODUCTION_URL/api/release" || true)"
+            if jq -e --arg sha "$RELEASE_SHA" '.frontend == $sha and .backend == $sha' <<< "$response" >/dev/null 2>&1 &&
+              curl -fsSL --max-time 8 -o /dev/null "$PRODUCTION_URL/"; then
+              echo "Vercel homepage and Render readiness verified for $RELEASE_SHA."
+              exit 0
+            fi
+            sleep 5
+          done
+          jq -c '{frontend,backend}' <<< "$response" 2>/dev/null || true
+          echo "::error::Vercel and Render did not both serve the expected ready revision."
+          exit 1
+
   build_and_push:
     needs: [verify, backend_test, frontend_test, app_build, e2e]
     if: github.ref == 'refs/heads/main'
