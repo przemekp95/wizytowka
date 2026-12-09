@@ -318,7 +318,7 @@ jobs:
             current="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
             [[ "$current" == "$GITHUB_SHA" ]] || { echo "::error::main has advanced"; exit 1; }
             docker buildx imagetools create --prefer-index=false --tag "$reference:latest" "$reference@$digest"
-            published="$(docker buildx imagetools inspect "$reference:latest" --format '{{.Manifest.Digest}}')"
+            published="$(docker buildx imagetools inspect --format '{{json .Manifest}}' "$reference:latest" | jq -er .digest)"
             [[ "$published" == "$digest" ]]
           }
           promote "$backend" "$BACKEND_DIGEST"
