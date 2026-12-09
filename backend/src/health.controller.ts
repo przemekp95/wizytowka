@@ -1,4 +1,4 @@
-import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
+import { Controller, Get, Header, Res, ServiceUnavailableException } from '@nestjs/common';
 import {
   ApiOkResponse,
   ApiOperation,
@@ -35,12 +35,18 @@ export class HealthController {
   }
 
   @Get('health/ready')
+  @Header('Cache-Control', 'no-store')
   @ApiOperation({
     summary: 'Get dependency readiness status',
   })
   @ApiOkResponse({ type: HealthReadyResponseDto })
   @ApiServiceUnavailableResponse({ type: HealthReadyResponseDto })
-  async ready() {
+  async ready(@Res({ passthrough: true }) response: Response) {
+    const revision = process.env.RENDER_GIT_COMMIT;
+    if (revision && /^[0-9a-f]{40}$/.test(revision)) {
+      response.setHeader('X-Release-Revision', revision);
+    }
+
     const prisma = await this.prismaService.getDependencyStatus();
     const mongo = await this.portfolioService.getDependencyStatus();
     const dependencies = {

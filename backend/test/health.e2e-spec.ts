@@ -73,6 +73,22 @@ describe('Health (e2e)', () => {
     expect(res.body.dependencies.mongo).not.toHaveProperty('error');
   });
 
+  it('identifies the Render revision on the readiness response', async () => {
+    const revision = 'a'.repeat(40);
+    const previous = process.env.RENDER_GIT_COMMIT;
+    process.env.RENDER_GIT_COMMIT = revision;
+    try {
+      await request(healthyApp.getHttpServer())
+        .get('/api/health/ready')
+        .expect(200)
+        .expect('x-release-revision', revision)
+        .expect('cache-control', 'no-store');
+    } finally {
+      if (previous === undefined) delete process.env.RENDER_GIT_COMMIT;
+      else process.env.RENDER_GIT_COMMIT = previous;
+    }
+  });
+
   it('GET /api/health/ready -> 200 when dependencies are healthy', async () => {
     const res = await request(healthyApp.getHttpServer()).get('/api/health/ready').expect(200);
 
