@@ -4,6 +4,37 @@ function duration(seconds) {
   return `${Math.floor(seconds / 60)}m ${String(seconds % 60).padStart(2, '0')}s`;
 }
 
+async function firstDevPull(github, coordinates, release, repository) {
+  if (release.head?.ref !== 'dev' || release.head.repo?.full_name.toLowerCase() !== repository) {
+    return undefined;
+  }
+
+  const commits = await github.paginate('GET /repos/{owner}/{repo}/pulls/{pull_number}/commits', {
+    ...coordinates, pull_number: release.number,
+  });
+  // GitHub caps this endpoint at 250 commits. Do not time a partial release history.
+  if (commits.length >= 250 || commits.at(-1)?.sha !== release.head.sha) {
+    return undefined;
+  }
+
+  let first;
+  for (const { sha } of commits) {
+    const linked = await github.paginate('GET /repos/{owner}/{repo}/commits/{commit_sha}/pulls', {
+      ...coordinates, commit_sha: sha,
+    });
+    for (const pull of linked) {
+      if (pull.base.ref === 'dev' && pull.base.repo.full_name.toLowerCase() === repository &&
+          pull.merge_commit_sha === sha && pull.merged_at && pull.created_at &&
+          Date.parse(pull.created_at) <= Date.parse(pull.merged_at) &&
+          Date.parse(pull.merged_at) <= Date.parse(release.merged_at) &&
+          (!first || Date.parse(pull.created_at) < Date.parse(first.created_at))) {
+        first = pull;
+      }
+    }
+  }
+  return first;
+}
+
 module.exports = async function reportPrMain({ github, context, core }) {
   const run = context.payload.workflow_run;
   const { owner, repo } = context.repo;
@@ -41,22 +72,30 @@ module.exports = async function reportPrMain({ github, context, core }) {
     step.name === 'Verify the deployed commit on Vercel and Render' && step.conclusion === 'success'
   )?.completed_at);
   const smokePassed = smoke?.conclusion === 'success' && verifiedAt >= mergedAt;
-  const total = ciIsGreen && smokePassed ? (Math.max(ciFinishedAt, verifiedAt) - startedAt) / 1000 : null;
-  const result = total === null ? 'Incomplete' : total < targetSeconds ? 'Within goal' : 'Over goal';
+  const first = await firstDevPull(github, { owner, repo }, pull, repository);
+  const devStartedAt = Date.parse(first?.created_at);
+  const completedAt = ciIsGreen && smokePassed ? Math.max(ciFinishedAt, verifiedAt) : NaN;
+  const total = (completedAt - devStartedAt) / 1000;
+  const result = !Number.isFinite(total) ? 'Incomplete' : total < targetSeconds ? 'Within goal' : 'Over goal';
   if (result !== 'Within goal') {
     core.warning(`PR #${pull.number}: ${result.toLowerCase()} for the 10-minute delivery goal.`);
   }
 
+  function timingRow(label, timestamp) {
+    const elapsed = from => Number.isFinite(timestamp - from) ? duration((timestamp - from) / 1000) : 'Unconfirmed';
+    return `| ${label} | ${elapsed(devStartedAt)} | ${elapsed(startedAt)} |`;
+  }
+
   await core.summary.addRaw([
-    `## PR #${pull.number} delivery on \`${run.head_branch}\``,
+    `## PR #${pull.number} delivery on ${run.head_branch}`,
     '',
-    '| From PR opening to | Duration |',
-    '| --- | ---: |',
-    `| Merge | ${duration((mergedAt - startedAt) / 1000)} |`,
-    `| Green main (CI and GHCR) | ${ciIsGreen ? duration((ciFinishedAt - startedAt) / 1000) : 'Unconfirmed'} |`,
-    `| Vercel and Render smoke | ${smokePassed ? duration((verifiedAt - startedAt) / 1000) : 'Unconfirmed'} |`,
-    `| Both green main and production smoke | ${total === null ? 'Unconfirmed' : duration(total)} |`,
+    `| Milestone | ${first ? `First dev PR #${first.number}` : 'First dev PR unconfirmed'} | Release PR #${pull.number} |`,
+    '| --- | ---: | ---: |',
+    timingRow('Merge to main', mergedAt),
+    timingRow('Green main (CI and GHCR)', ciIsGreen ? ciFinishedAt : NaN),
+    timingRow('Vercel and Render smoke', smokePassed ? verifiedAt : NaN),
+    timingRow('Both green main and production smoke', completedAt),
     '',
-    `**${result}** · Goal: under 10m 00s · CI attempt: ${run.run_attempt}`,
+    `**${result}** · Goal: under 10m 00s from the first dev PR opening · CI attempt: ${run.run_attempt}`,
   ].join('\n')).write();
 };
