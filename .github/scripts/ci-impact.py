@@ -107,12 +107,45 @@ def classify(changes, documentation, rules, images):
             "images": [entry for _, entry in images if entry["name"] in selected_images]}
 
 
+def previous_push_verified():
+    base = os.getenv("BASE_SHA", "")
+    if (os.getenv("GITHUB_EVENT_NAME") != "push" or os.getenv("GITHUB_REF") != "refs/heads/main"
+            or not re.fullmatch(r"[a-f0-9]{40}", base) or base == "0" * 40):
+        return False
+    endpoint = (f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/workflows/ci.yml/runs"
+                f"?branch=main&event=push&head_sha={base}&per_page=1")
+    try:
+        return subprocess.check_output(
+            ["gh", "api", endpoint, "--jq", '.workflow_runs[0].conclusion=="success"'],
+            text=True, timeout=15, stderr=subprocess.DEVNULL,
+        ).strip() == "true"
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+def release_images(changes, verified):
+    # A previous failed or superseded publication can leave either tag behind.
+    documentation, rules, images = read_config()
+    both = ["backend", "frontend"]
+    if not verified or not changes or {item["name"] for _, item in images} != set(both):
+        return both
+    # Only known prose and isolated Docker COPY roots qualify for selective release.
+    if any(not (path.startswith(("backend/", "frontend/")) or matches(path, documentation))
+           for path in changes):
+        return both
+    plan = classify(changes, documentation, rules, images)
+    return [image["name"] for image in plan["images"]]
+
+
 def main():
-    plan = classify(changed_paths(), *read_config())
+    changes = changed_paths()
+    plan = classify(changes, *read_config())
     print(json.dumps(plan, ensure_ascii=True))
     output_path = os.getenv("GITHUB_OUTPUT")
     if output_path:
         with open(output_path, "a", encoding="utf-8") as output:
+            targets = release_images(changes, previous_push_verified())
+            print(f"release_images={json.dumps(targets)}", file=output)
             for check in sorted(CHECKS):
                 print(f"{check}={str(check in plan['checks']).lower()}", file=output)
             print(f"images={json.dumps(plan['images'], ensure_ascii=True)}", file=output)

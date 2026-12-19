@@ -3,3 +3,4 @@ set -eu
 actionlint -shellcheck=
 python3 -B .codex/check-adrs.py
 node --test .github/scripts/report-pr-main.test.cjs
+python3 -B .github/scripts/test_release_images.py
