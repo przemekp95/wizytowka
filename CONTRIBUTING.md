@@ -59,8 +59,7 @@ comparison is local `origin/main`. Use `origin/dev` for feature PRs based on `de
 
 ## PR impact and timing
 
-The reusable impact plan classifies backend, frontend and Prisma changes. Unmapped paths and changes to shared pipeline files select the full plan. The canonical gate and compatibility jobs remain required. Release PRs from dev to main build the selected candidate images, and the main workflow publishes the frontend and backend images in parallel after the required tests and build. Each image has its own BuildKit cache. On `main`, CI stages both GHCR images by digest in parallel with verification.
-The publish job promotes those same digests to `latest` after verification.
+The reusable impact plan classifies backend, frontend and Prisma changes. Unmapped paths and changes to shared pipeline files select the full plan. The canonical gate and compatibility jobs remain required. Release PRs from dev to main build the selected candidate images, and main stages the affected GHCR images by digest. After a successful CI push on the exact preceding main commit, isolated frontend or backend changes only update that image. Documentation-only pushes leave both tags unchanged. Shared inputs, unknown paths, manual runs and missing evidence select both images. Each image has its own BuildKit cache. The publish job validates all selected digests before promoting any tag after verification. The production smoke still checks both deployed revisions on every main push.
 
 The Actions timing report starts at the opening of the earliest PR merged into
 `dev` that is included in the release. It also shows timing from the release PR

@@ -20,6 +20,9 @@ env:
 
 jobs:
   impact:
+    permissions:
+      contents: read
+      actions: read
     uses: ./.github/workflows/ci-impact.yml
 
   verify:
@@ -279,7 +282,8 @@ jobs:
           exit 1
 
   prepare-backend:
-    if: github.ref == 'refs/heads/main'
+    needs: impact
+    if: github.ref == 'refs/heads/main' && contains(fromJSON(needs.impact.outputs.release_images), 'backend')
     permissions:
       contents: read
       packages: write
@@ -288,7 +292,8 @@ jobs:
       image: backend
 
   prepare-frontend:
-    if: github.ref == 'refs/heads/main'
+    needs: impact
+    if: github.ref == 'refs/heads/main' && contains(fromJSON(needs.impact.outputs.release_images), 'frontend')
     permissions:
       contents: read
       packages: write
@@ -297,8 +302,15 @@ jobs:
       image: frontend
 
   publish-images:
-    needs: [verify, dependency-audit, backend_test, frontend_test, app_build, e2e, prepare-backend, prepare-frontend]
-    if: github.ref == 'refs/heads/main'
+    needs: [impact, verify, dependency-audit, backend_test, frontend_test, app_build, e2e, prepare-backend, prepare-frontend]
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' &&
+      needs.impact.result == 'success' && needs.impact.outputs.release_images != '[]' &&
+      needs.verify.result == 'success' && needs.dependency-audit.result == 'success' &&
+      needs.backend_test.result == 'success' && needs.frontend_test.result == 'success' &&
+      needs.app_build.result == 'success' && needs.e2e.result == 'success' &&
+      (!contains(fromJSON(needs.impact.outputs.release_images), 'backend') || needs.prepare-backend.result == 'success') &&
+      (!contains(fromJSON(needs.impact.outputs.release_images), 'frontend') || needs.prepare-frontend.result == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -314,17 +326,20 @@ jobs:
       - name: Promote the verified images
         env:
           GH_TOKEN: ${{ github.token }}
+          TARGETS: ${{ needs.impact.outputs.release_images }}
           BACKEND_DIGEST: ${{ needs.prepare-backend.outputs.digest }}
           FRONTEND_DIGEST: ${{ needs.prepare-frontend.outputs.digest }}
         run: |
           set -euo pipefail
           prefix="$REGISTRY/${GITHUB_REPOSITORY_OWNER,,}/wizytowka"
-          backend="$prefix-backend-ci"
-          frontend="$prefix-frontend-ci"
-          [[ "$BACKEND_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
-          [[ "$FRONTEND_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
-          docker buildx imagetools inspect "$backend@$BACKEND_DIGEST" >/dev/null
-          docker buildx imagetools inspect "$frontend@$FRONTEND_DIGEST" >/dev/null
+          # Validate every selected digest before moving either tag.
+          declare -A digests=([backend]="$BACKEND_DIGEST" [frontend]="$FRONTEND_DIGEST")
+          selected="$(jq -er '.[]' <<< "$TARGETS")"
+          for name in $selected; do
+            [[ "$name" == backend || "$name" == frontend ]]
+            [[ "${digests[$name]}" =~ ^sha256:[0-9a-f]{64}$ ]]
+            docker buildx imagetools inspect "$prefix-$name-ci@${digests[$name]}" >/dev/null
+          done
           promote() {
             local reference="$1" digest="$2" current published
             current="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
@@ -333,8 +348,9 @@ jobs:
             published="$(docker buildx imagetools inspect --format '{{json .Manifest}}' "$reference:latest" | jq -er .digest)"
             [[ "$published" == "$digest" ]]
           }
-          promote "$backend" "$BACKEND_DIGEST"
-          promote "$frontend" "$FRONTEND_DIGEST"
+          for name in $selected; do
+            promote "$prefix-$name-ci" "${digests[$name]}"
+          done
 
   candidate-images:
     needs: impact
