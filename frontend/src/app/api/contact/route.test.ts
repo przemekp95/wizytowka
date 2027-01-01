@@ -1,38 +1,12 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { setupProxyTests } from '../proxy-test-setup';
 import { POST } from './route';
 
 describe('POST /api/contact', () => {
-  const originalEnv = process.env.BACKEND_GRAPHQL_URL;
-  const originalSharedSecret = process.env.INTERNAL_PROXY_SHARED_SECRET;
-  const originalClientIpHeader = process.env.INTERNAL_PROXY_CLIENT_IP_HEADER;
-  let fetchSpy: ReturnType<typeof vi.spyOn>;
+  const fetchSpy = setupProxyTests('cf-connecting-ip');
 
   beforeEach(() => {
-    process.env.BACKEND_GRAPHQL_URL = 'http://backend.test/graphql';
-    process.env.INTERNAL_PROXY_SHARED_SECRET = 'proxy-secret';
-    process.env.INTERNAL_PROXY_CLIENT_IP_HEADER = 'cf-connecting-ip';
-    fetchSpy = vi.spyOn(globalThis, 'fetch');
-  });
-
-  afterEach(() => {
-    fetchSpy.mockRestore();
-    if (originalEnv === undefined) {
-      delete process.env.BACKEND_GRAPHQL_URL;
-    } else {
-      process.env.BACKEND_GRAPHQL_URL = originalEnv;
-    }
-
-    if (originalSharedSecret === undefined) {
-      delete process.env.INTERNAL_PROXY_SHARED_SECRET;
-    } else {
-      process.env.INTERNAL_PROXY_SHARED_SECRET = originalSharedSecret;
-    }
-
-    if (originalClientIpHeader === undefined) {
-      delete process.env.INTERNAL_PROXY_CLIENT_IP_HEADER;
-    } else {
-      process.env.INTERNAL_PROXY_CLIENT_IP_HEADER = originalClientIpHeader;
-    }
+    vi.stubEnv('BACKEND_GRAPHQL_URL', 'http://backend.test/graphql');
   });
 
   it('proxies the raw GraphQL payload, signs only the trusted IP header, and preserves transport headers', async () => {
@@ -94,7 +68,7 @@ describe('POST /api/contact', () => {
   });
 
   it('does not sign user-controlled forwarded headers when no trusted platform header is configured', async () => {
-    delete process.env.INTERNAL_PROXY_CLIENT_IP_HEADER;
+    vi.stubEnv('INTERNAL_PROXY_CLIENT_IP_HEADER', undefined);
 
     fetchSpy.mockResolvedValue(
       new Response(JSON.stringify({ data: { sendContact: { ok: true, error: null } } }), {
