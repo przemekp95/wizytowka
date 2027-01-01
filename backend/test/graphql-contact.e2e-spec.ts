@@ -68,24 +68,17 @@ describe('GraphQL Contact (e2e)', () => {
       }
     `;
     const variables = {
-      input: { name: 'Jan', email: 'not-an-email', message: 'Hej' },
+      input: { name: 'Jan', email: 'not-an-email', message: 'Treść z e2e' },
     };
 
     const res = await gql(query, variables);
 
-    // Accept either GraphQL 200 with errors or a global 400 response.
-    expect([200, 400]).toContain(res.status);
-
-    const errors = res.body?.errors as Array<any> | undefined;
-
-    if (errors?.length) {
-      // Match the error message regardless of where GraphQL stores it.
-      const blob = JSON.stringify(errors).toLowerCase();
-      expect(blob).toMatch(/email|invalid|niepopraw|format|validation/);
-    } else {
-      // No errors array means resolver contract should return { ok: false }.
-      expect(res.body?.data?.sendContact?.ok).toBe(false);
-    }
+    expect(res.status).toBe(200);
+    expect(res.body.errors).toHaveLength(1);
+    expect(res.body.errors[0].extensions.originalError.message).toEqual([
+      expect.stringMatching(/email/i),
+    ]);
+    expect(contactService.createAndQueueNotification).not.toHaveBeenCalled();
   });
 
   it('sendContact – throttles repeated requests on GraphQL', async () => {
